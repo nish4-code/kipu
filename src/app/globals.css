@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.4);
+}
+
+:root {
+  --background: #fafaf9;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #c8102e;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f0ee;
+  --secondary-foreground: #1c1917;
+  --muted: #f1f0ee;
+  --muted-foreground: #6b6660;
+  --accent: #f1f0ee;
+  --accent-foreground: #1c1917;
+  --destructive: #c8102e;
+  --border: #e7e5e1;
+  --input: #dcd9d4;
+  --ring: #c8102e;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #0f0f10;
+  --foreground: #f4f3f1;
+  --card: #18181a;
+  --card-foreground: #f4f3f1;
+  --popover: #18181a;
+  --popover-foreground: #f4f3f1;
+  --primary: #ef4a5f;
+  --primary-foreground: #1a0508;
+  --secondary: #222225;
+  --secondary-foreground: #f4f3f1;
+  --muted: #222225;
+  --muted-foreground: #a09b94;
+  --accent: #222225;
+  --accent-foreground: #f4f3f1;
+  --destructive: #ef4a5f;
+  --border: #2b2b2f;
+  --input: #38383d;
+  --ring: #ef4a5f;
+}
+
+[data-cat="empleos-y-practicas"] {
+  --c: #2f6bff;
+}
+[data-cat="cursos-y-becas"] {
+  --c: #8a4dff;
+}
+[data-cat="programas-y-subsidios"] {
+  --c: #12a05c;
+}
+[data-cat="licitaciones-y-compras"] {
+  --c: #e8760f;
+}
+[data-cat="tramites-y-comunicados"] {
+  --c: #0e9aa8;
+}
+[data-cat] {
+  --c-soft: color-mix(in oklab, var(--c) 10%, var(--card));
+  --c-ink: color-mix(in oklab, var(--c) 78%, var(--foreground));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
