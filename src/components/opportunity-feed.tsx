@@ -88,12 +88,12 @@ export function OpportunityFeed({
               onClick={() => void loadMore()}
               className="rounded-full border bg-card px-6 py-3 text-sm font-bold active:bg-muted sm:hover:border-foreground/40"
             >
-              {failed ? "Reintentar" : "Ver mas oportunidades"}
+              {failed ? "Reintentar" : "Ver más oportunidades"}
             </button>
           )}
           {nextHref && (
             <Link href={nextHref} className="sr-only" prefetch={false}>
-              Siguiente pagina de resultados
+              Siguiente página de resultados
             </Link>
           )}
         </div>
@@ -101,7 +101,7 @@ export function OpportunityFeed({
 
       {!cursor && items.length > 12 && (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Llegaste al final. Prueba otro rubro o una busqueda distinta.
+          Llegaste al final. Prueba otro rubro o una búsqueda distinta.
         </p>
       )}
     </div>

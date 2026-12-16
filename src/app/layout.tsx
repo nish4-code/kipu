@@ -19,36 +19,36 @@ const body = Figtree({
   subsets: ["latin"],
 });
 
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Convoca Perú";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteName = "Kipu";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kipu.vesla.lat";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} | Convocatorias, Empleos, Becas y Tramites en Peru`,
-    template: `%s | ${siteName}`,
+    default: "Kipu | Empleos, Becas, Convocatorias y Trámites en Perú",
+    template: "%s | Kipu",
   },
   description:
-    "Portal informativo independiente en Peru con fichas claras sobre convocatorias laborales CAS, Empleos Peru, becas, subsidios, licitaciones SEACE y tramites del Estado.",
+    "Portal informativo independiente en Perú con fichas claras sobre convocatorias laborales CAS, Empleos Perú, becas, subsidios, licitaciones SEACE y trámites del Estado.",
   alternates: {
-    canonical: "/",
+    canonical: "./",
   },
   openGraph: {
     type: "website",
     locale: "es_PE",
     url: siteUrl,
     siteName,
-    title: `${siteName} | Convocatorias, Empleos, Becas y Tramites en Peru`,
+    title: "Kipu | Empleos, Becas, Convocatorias y Trámites en Perú",
     description:
-      "Encuentra convocatorias vigentes, sueldos, requisitos y enlaces oficiales en todo el Peru.",
-    images: [{ url: "/images/guides/empleos.jpg", width: 1200, height: 675, alt: siteName }],
+      "Encuentra convocatorias vigentes, sueldos, requisitos y enlaces oficiales en todo el Perú.",
+    images: [{ url: "/images/guides/empleos.webp", width: 1200, height: 675, alt: siteName }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteName} | Convocatorias y Empleos en Peru`,
+    title: "Kipu | Empleos, Becas y Convocatorias en Perú",
     description:
-      "Convocatorias laborales, becas, programas sociales, licitaciones y tramites en fichas claras.",
-    images: ["/images/guides/empleos.jpg"],
+      "Convocatorias laborales, becas, programas sociales, licitaciones y trámites en fichas claras.",
+    images: ["/images/guides/empleos.webp"],
   },
   robots: {
     index: true,

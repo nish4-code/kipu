@@ -9,7 +9,7 @@ const ITEMS = [
   { href: "/categoria/empleos-y-practicas", label: "Empleos", icon: Briefcase },
   { href: "/categoria/cursos-y-becas", label: "Becas", icon: GraduationCap },
   { href: "/categoria/programas-y-subsidios", label: "Bonos", icon: HandHeart },
-  { href: "/guias", label: "Guias", icon: BookOpen },
+  { href: "/guias", label: "Guías", icon: BookOpen },
 ];
 
 export function BottomNav() {
@@ -17,7 +17,7 @@ export function BottomNav() {
 
   return (
     <nav
-      aria-label="Navegacion principal movil"
+      aria-label="Navegación principal móvil"
       className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur-lg lg:hidden"
     >
       <ul className="grid grid-cols-5">

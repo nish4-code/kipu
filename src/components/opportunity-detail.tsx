@@ -36,7 +36,7 @@ interface OpportunityDetailProps {
 }
 
 export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kipu.vesla.lat";
   const isExpired =
     item.status === "expired" ||
     (item.deadline_at !== null && new Date(item.deadline_at).getTime() < Date.now());
@@ -75,9 +75,9 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
 
   const facts = [
     { icon: Building2, label: "Entidad", value: item.entity_short_name ?? item.entity_name },
-    { icon: MapPin, label: "Ubicacion", value: item.location },
+    { icon: MapPin, label: "Ubicación", value: item.location },
     { icon: Wallet, label: "Beneficio", value: item.benefit_summary },
-    { icon: CalendarClock, label: "Fecha limite", value: formatDate(item.deadline_at) },
+    { icon: CalendarClock, label: "Fecha límite", value: formatDate(item.deadline_at) },
   ];
 
   const ctaClass =
@@ -147,7 +147,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
               <div className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
                 <div>
-                  <h2 className="text-lg font-bold text-destructive">Este proceso ya finalizo</h2>
+                  <h2 className="text-lg font-bold text-destructive">Este proceso ya finalizó</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Guardamos la ficha solo como referencia. Mira estas oportunidades vigentes del
                     mismo rubro:
@@ -165,7 +165,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
           )}
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-extrabold">De que trata</h2>
+            <h2 className="text-2xl font-extrabold">De qué trata</h2>
             <div className="max-w-3xl space-y-3 text-base leading-relaxed text-foreground/85">
               {introParagraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
@@ -189,7 +189,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-extrabold">Como postular paso a paso</h2>
+            <h2 className="text-2xl font-extrabold">Cómo postular paso a paso</h2>
             <ol className="grid gap-3 md:grid-cols-2">
               {item.application_steps.map((step, index) => (
                 <li key={index} className="flex items-start gap-4 rounded-xl border bg-card p-4">
@@ -258,7 +258,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               Ficha informativa y editorial. No somos una entidad estatal ni intermediamos
-              postulaciones. Ningun proceso oficial requiere pagos a terceros.
+              postulaciones. Ningún proceso oficial requiere pagos a terceros.
             </p>
           </div>
 

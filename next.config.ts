@@ -4,6 +4,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 80],
+    minimumCacheTTL: 2678400,
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.www.gob.pe" },
+      { protocol: "https", hostname: "www.gob.pe" },
+    ],
+  },
   async headers() {
     return [
       {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, List, ShieldCheck } from "lucide-react";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: GuideDetailProps): Promise<Me
   const { slug } = await params;
   const guide = await getGuideBySlug(slug);
   if (!guide) {
-    return { title: "Guia no encontrada" };
+    return { title: "Guía no encontrada" };
   }
   const cover = guideCoverImage(guide.image_url, guide.category_slug);
   return {
@@ -49,14 +50,14 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Convoca Perú";
+  const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Kipu Perú";
   const cover = guideCoverImage(guide.image_url, guide.category_slug);
 
   const articleSchema = buildArticleSchema({ ...guide, image_url: cover }, siteUrl, siteName);
   const breadcrumbSchema = buildBreadcrumbSchema(
     [
       { name: "Inicio", path: "/" },
-      { name: "Guias", path: "/guias" },
+      { name: "Guías", path: "/guias" },
       { name: guide.title, path: `/guias/${guide.slug}` },
     ],
     siteUrl
@@ -94,7 +95,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          Blog y guias practicas
+          Blog y guías prácticas
         </Link>
 
         <div className="mt-5 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">
@@ -121,10 +122,15 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
           </div>
 
           <div className="overflow-hidden rounded-2xl border bg-muted">
-            <img
+            <Image
               src={cover}
               alt={guide.title}
-              loading="eager"
+              width={1200}
+              height={750}
+              sizes="(max-width: 1023px) 100vw, 45vw"
+              quality={80}
+              preload
+              fetchPriority="high"
               className="aspect-[16/10] w-full object-cover"
             />
           </div>
@@ -161,8 +167,8 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
             <div className="space-y-1">
               <p className="font-bold">Equipo Editorial de {siteName}</p>
               <p className="leading-relaxed text-muted-foreground">
-                Esta guia informativa ha sido redactada con fines orientativos para ciudadanos en el
-                Peru. Verifica siempre las bases y requisitos vigentes en los portales oficiales de
+                Esta guía informativa ha sido redactada con fines orientativos para ciudadanos en el
+                Perú. Verifica siempre las bases y requisitos vigentes en los portales oficiales de
                 cada entidad.
               </p>
             </div>
@@ -174,7 +180,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
             <div className="rounded-2xl border bg-card p-5">
               <h2 className="flex items-center gap-2 font-heading text-base font-extrabold">
                 <List className="h-4 w-4 text-primary" />
-                En esta guia
+                En esta guía
               </h2>
               <nav className="mt-3 space-y-2 text-sm">
                 {toc.map((entry) => (
@@ -197,7 +203,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
                 Explora {guide.category_name}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Revisa los avisos actualizados y aplica lo aprendido en esta guia.
+                Revisa los avisos actualizados y aplica lo aprendido en esta guía.
               </p>
               <Link
                 href={`/categoria/${guide.category_slug}`}
@@ -213,7 +219,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
             <div className="rounded-2xl border bg-card p-5">
               <h2 className="flex items-center gap-2 font-heading text-base font-extrabold">
                 <BookOpen className="h-4 w-4 text-primary" />
-                Otras guias utiles
+                Otras guías útiles
               </h2>
               <ul className="mt-3 space-y-3">
                 {relatedGuides.map((rel) => (

@@ -24,16 +24,16 @@ export async function generateMetadata({
   const sp = await searchParams;
   const info = findRegionBySlug(region);
   if (!info) {
-    return { title: "Region no encontrada" };
+    return { title: "Región no encontrada" };
   }
 
   const year = new Date().getFullYear();
   const title = info.remote
-    ? `Empleos Remotos y Teletrabajo en Peru ${year}`
+    ? `Empleos Remotos y Teletrabajo en Perú ${year}`
     : `Empleos y Convocatorias en ${info.name} ${year}`;
   const description = info.remote
-    ? `Ofertas vigentes de teletrabajo y empleo remoto en el Peru (${year}) con salario visible, requisitos y enlace directo oficial.`
-    : `Convocatorias laborales CAS, Empleos Peru y practicas vigentes en ${info.name} (${year}). Revisa sueldos, requisitos y postula en el portal oficial.`;
+    ? `Ofertas vigentes de teletrabajo y empleo remoto en el Perú (${year}) con salario visible, requisitos y enlace directo oficial.`
+    : `Convocatorias laborales CAS, Empleos Perú y prácticas vigentes en ${info.name} (${year}). Revisa sueldos, requisitos y postula en el portal oficial.`;
 
   return {
     title,
@@ -62,13 +62,13 @@ export default async function RegionJobsPage({ params, searchParams }: RegionPag
   const feed = await getFeed(feedFilters);
 
   const heading = info.remote
-    ? `Empleos remotos y teletrabajo en Peru (${year})`
+    ? `Empleos remotos y teletrabajo en Perú (${year})`
     : `Empleos y convocatorias en ${info.name} (${year})`;
 
   const breadcrumbSchema = buildBreadcrumbSchema(
     [
       { name: "Inicio", path: "/" },
-      { name: "Empleos y Practicas", path: "/categoria/empleos-y-practicas" },
+      { name: "Empleos y Prácticas", path: "/categoria/empleos-y-practicas" },
       { name: info.name, path: `/trabajos-en/${info.slug}` },
     ],
     siteUrl
@@ -115,8 +115,8 @@ export default async function RegionJobsPage({ params, searchParams }: RegionPag
             </span>
             <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl">{heading}</h1>
             <p className="text-base leading-relaxed text-muted-foreground">
-              {feed.total.toLocaleString("es-PE")} avisos vigentes recopilados de Empleos Peru y
-              Talento Peru (SERVIR) con salario, requisitos y acceso directo a la fuente oficial.
+              {feed.total.toLocaleString("es-PE")} avisos vigentes recopilados de Empleos Perú y
+              Talento Perú (SERVIR) con salario, requisitos y acceso directo a la fuente oficial.
             </p>
           </div>
 
@@ -138,7 +138,7 @@ export default async function RegionJobsPage({ params, searchParams }: RegionPag
               No hay vacantes publicadas hoy en {info.name}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Revisa los empleos vigentes en otras regiones del Peru o en modalidad teletrabajo.
+              Revisa los empleos vigentes en otras regiones del Perú o en modalidad teletrabajo.
             </p>
             <Link
               href="/categoria/empleos-y-practicas"

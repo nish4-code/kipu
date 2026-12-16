@@ -26,7 +26,7 @@ export async function generateMetadata({
   const paginated = Boolean(filters.cursor || filters.query || countActiveFilters(filters) > 0);
   const category = await getCategoryBySlug(slug);
   if (!category) {
-    return { title: "Categoria no encontrada" };
+    return { title: "Categoría no encontrada" };
   }
   return {
     title: category.name,
@@ -78,7 +78,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             </p>
             {showFilters && (
               <p className="text-sm font-semibold text-(--c-ink)">
-                Salario, empresa y ubicacion en cada aviso
+                Salario, empresa y ubicación en cada aviso
               </p>
             )}
           </div>
@@ -138,7 +138,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
               <div className="rounded-2xl border border-dashed p-10 text-center">
                 <p className="font-heading text-lg font-bold">No hay avisos con estos filtros</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Prueba con otra palabra, amplia la ubicacion o quita un filtro.
+                  Prueba con otra palabra, amplía la ubicación o quita un filtro.
                 </p>
                 {hasActiveFilters && (
                   <Link href={clearHref} className="mt-4 inline-block text-sm font-bold text-primary">

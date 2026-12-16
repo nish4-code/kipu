@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Formato invalido" }, { status: 400 });
+    return NextResponse.json({ error: "Formato inválido" }, { status: 400 });
   }
 
   const parsed = contactSchema.safeParse(body);

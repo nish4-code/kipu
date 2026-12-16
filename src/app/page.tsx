@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { OpportunityCard } from "@/components/opportunity-card";
@@ -11,6 +12,7 @@ import {
   getCategories,
   getCategoryCounts,
   getClosingSoon,
+  getFeaturedOpportunity,
   getFeed,
   getPublishedGuides,
 } from "@/lib/queries";
@@ -34,7 +36,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const query = params.q?.trim().slice(0, 80) ?? "";
   const cursor = params.cursor ?? null;
 
-  const [categories, counts, feed, closing, jobs, guides] = await Promise.all([
+  const [categories, counts, feed, closing, jobs, guides, featuredResult] = await Promise.all([
     getCategories(),
     getCategoryCounts(),
     getFeed({ query, cursor }),
@@ -43,11 +45,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? Promise.resolve({ items: [], nextCursor: null, total: 0 })
       : getFeed({ categorySlug: "empleos-y-practicas", limit: 4 }),
     getPublishedGuides(3),
+    query || cursor ? Promise.resolve(null) : getFeaturedOpportunity(),
   ]);
 
   const totalActive = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const opportunities = feed.items;
-  const featured = !query && !cursor ? opportunities.find((o) => o.image_url) ?? null : null;
+  const featured = featuredResult;
 
   return (
     <div className="w-full">
@@ -55,7 +58,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="grid w-full gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:px-10">
           <div className="space-y-5">
             <p className="text-sm font-semibold text-muted-foreground">
-              {totalActive.toLocaleString("es-PE")} oportunidades vigentes hoy en Peru
+              {totalActive.toLocaleString("es-PE")} oportunidades vigentes hoy en Perú
             </p>
             <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-6xl">
               Empleo, becas y bonos, explicados claro
@@ -127,7 +130,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <div>
               <h2 className="text-2xl font-extrabold">Cierran pronto</h2>
               <p className="text-sm text-muted-foreground">
-                Convocatorias con fecha limite proxima.
+                Convocatorias con fecha límite próxima.
               </p>
             </div>
             <Link
@@ -152,7 +155,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <div>
               <h2 className="text-2xl font-extrabold">Empleos con sueldo a la vista</h2>
               <p className="text-sm text-muted-foreground">
-                Avisos recientes de Empleos Peru y Talento Peru con empresa, salario y ubicacion.
+                Avisos recientes de Empleos Perú y Talento Perú con empresa, salario y ubicación.
               </p>
             </div>
             <Link
@@ -175,7 +178,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 className="text-2xl font-extrabold sm:text-3xl">
-              {query ? `Resultados para "${query}"` : "Recien publicadas"}
+              {query ? `Resultados para "${query}"` : "Recién publicadas"}
             </h2>
             <p className="text-sm text-muted-foreground">
               Fichas con requisitos, pasos y enlace oficial.
@@ -183,14 +186,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
           {query && (
             <Link href="/" className="text-sm font-bold text-primary">
-              Limpiar busqueda
+              Limpiar búsqueda
             </Link>
           )}
         </div>
 
         {opportunities.length === 0 ? (
           <div className="rounded-2xl border border-dashed p-10 text-center">
-            <p className="font-heading text-lg font-bold">No hay fichas para esta busqueda</p>
+            <p className="font-heading text-lg font-bold">No hay fichas para esta búsqueda</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Prueba con otra palabra o explora un rubro.
             </p>
@@ -209,16 +212,16 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <section className="border-t px-4 py-10 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-extrabold sm:text-3xl">Blog y guias practicas</h2>
+            <h2 className="text-2xl font-extrabold sm:text-3xl">Blog y guías prácticas</h2>
             <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-              Articulos originales paso a paso sobre CV documentado, becas, licitaciones y tramites.
+              Artículos originales paso a paso sobre CV documentado, becas, licitaciones y trámites.
             </p>
           </div>
           <Link
             href="/guias"
             className="inline-flex items-center gap-1.5 text-sm font-bold text-primary"
           >
-            Ver todas las guias
+            Ver todas las guías
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -231,17 +234,20 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 href={`/guias/${guide.slug}`}
                 className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors active:bg-muted sm:hover:border-foreground/30"
               >
-                <div className="aspect-[16/9] w-full overflow-hidden bg-muted">
-                  <img
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+                  <Image
                     src={guideCoverImage(guide.image_url, guide.category_slug)}
                     alt={guide.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    quality={80}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-5">
                   <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                    <span>{guide.category_name ?? "Guia"}</span>
+                    <span>{guide.category_name ?? "Guía"}</span>
                     <span aria-hidden="true">|</span>
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" />
@@ -261,7 +267,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <section className="border-t px-4 py-8 sm:px-6 lg:px-10">
         <div className="space-y-2">
-          <h2 className="text-xl font-extrabold sm:text-2xl">Empleos por region en el Peru</h2>
+          <h2 className="text-xl font-extrabold sm:text-2xl">Empleos por región en el Perú</h2>
           <p className="text-sm text-muted-foreground">
             Accede directamente a las convocatorias vigentes en tu departamento o en modalidad
             remota.
@@ -274,7 +280,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               href={`/trabajos-en/${region.slug}`}
               className="rounded-full border bg-card px-3.5 py-2 text-xs font-semibold transition-colors hover:border-foreground/40"
             >
-              {region.remote ? "Teletrabajo en Peru" : `Empleos en ${region.name}`}
+              {region.remote ? "Teletrabajo en Perú" : `Empleos en ${region.name}`}
             </Link>
           ))}
         </div>

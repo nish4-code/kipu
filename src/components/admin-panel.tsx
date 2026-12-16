@@ -23,7 +23,7 @@ interface AdminOpportunity {
   entity_name: string;
 }
 
-const STORAGE_KEY = "convoca_admin_token";
+const STORAGE_KEY = "kipu_admin_token";
 
 function toDateInput(iso: string | null): string {
   if (!iso) return "";
@@ -73,7 +73,7 @@ export function AdminPanel() {
         if (res.status === 401) {
           sessionStorage.removeItem(STORAGE_KEY);
           setToken("");
-          toast.error("Token invalido");
+          toast.error("Token inválido");
           return;
         }
         const data = (await res.json()) as { items: AdminOpportunity[] };
@@ -158,7 +158,7 @@ export function AdminPanel() {
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
             <Lock className="h-5 w-5" />
           </span>
-          <h1 className="text-3xl font-extrabold">Gestion manual de fichas</h1>
+          <h1 className="text-3xl font-extrabold">Gestión manual de fichas</h1>
           <p className="text-sm text-muted-foreground">
             Ingresa el token interno definido en INTERNAL_API_TOKEN para editar fechas, cerrar
             convocatorias o reactivar fichas.
@@ -184,9 +184,9 @@ export function AdminPanel() {
     <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-10">
       <div className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold">Gestion manual de convocatorias</h1>
+          <h1 className="text-3xl font-extrabold">Gestión manual de convocatorias</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Edita fechas limite, extiende vigencia o marca como cerrado cualquier registro al
+            Edita fechas límite, extiende vigencia o marca como cerrado cualquier registro al
             instante.
           </p>
         </div>
@@ -214,7 +214,7 @@ export function AdminPanel() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por titulo, entidad o slug..."
+            placeholder="Buscar por título, entidad o slug..."
             className="pl-9"
           />
         </div>
@@ -271,7 +271,7 @@ export function AdminPanel() {
                   </div>
                   <h2 className="text-base font-bold leading-snug">{item.title}</h2>
                   <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <span>Ubicacion: {item.location}</span>
+                    <span>Ubicación: {item.location}</span>
                     <span>Beneficio: {item.benefit_summary}</span>
                     <Link
                       href={`/oportunidad/${item.slug}`}
@@ -316,11 +316,11 @@ export function AdminPanel() {
                       void quickUpdate(
                         item,
                         { deadline_at: addDaysIso(7), status: "active" },
-                        "Plazo extendido 7 dias"
+                        "Plazo extendido 7 días"
                       )
                     }
                   >
-                    +7 dias
+                    +7 días
                   </Button>
 
                   <Button
@@ -330,11 +330,11 @@ export function AdminPanel() {
                       void quickUpdate(
                         item,
                         { deadline_at: addDaysIso(15), status: "active" },
-                        "Plazo extendido 15 dias"
+                        "Plazo extendido 15 días"
                       )
                     }
                   >
-                    +15 dias
+                    +15 días
                   </Button>
 
                   <Button
@@ -365,14 +365,14 @@ export function AdminPanel() {
               {isEditing && draft && (
                 <div className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3">
                   <div className="space-y-1 sm:col-span-2 lg:col-span-3">
-                    <label className="text-xs font-semibold text-muted-foreground">Titulo</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Título</label>
                     <Input
                       value={draft.title}
                       onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-muted-foreground">Ubicacion</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Ubicación</label>
                     <Input
                       value={draft.location}
                       onChange={(e) => setDraft({ ...draft, location: e.target.value })}
@@ -387,7 +387,7 @@ export function AdminPanel() {
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-muted-foreground">
-                      Fecha limite (cierre)
+                      Fecha límite (cierre)
                     </label>
                     <Input
                       type="date"

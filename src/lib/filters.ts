@@ -2,17 +2,17 @@ export const SALARY_BUCKETS = [
   { value: "hasta-1500", label: "Hasta S/ 1,500", max: 1500 },
   { value: "1500-2500", label: "S/ 1,500 a 2,500", min: 1500, max: 2500 },
   { value: "2500-4000", label: "S/ 2,500 a 4,000", min: 2500, max: 4000 },
-  { value: "mas-4000", label: "Mas de S/ 4,000", min: 4000 },
+  { value: "mas-4000", label: "Más de S/ 4,000", min: 4000 },
 ] as const;
 
 export const RECENCY_OPTIONS = [
-  { value: "24h", label: "Ultimas 24 horas", hours: 24 },
-  { value: "7d", label: "Ultima semana", hours: 168 },
-  { value: "30d", label: "Ultimos 30 dias", hours: 720 },
+  { value: "24h", label: "Últimas 24 horas", hours: 24 },
+  { value: "7d", label: "Última semana", hours: 168 },
+  { value: "30d", label: "Últimos 30 días", hours: 720 },
 ] as const;
 
 export const SORT_OPTIONS = [
-  { value: "recientes", label: "Mas recientes" },
+  { value: "recientes", label: "Más recientes" },
   { value: "salario", label: "Mejor salario" },
   { value: "cierre", label: "Cierran pronto" },
 ] as const;

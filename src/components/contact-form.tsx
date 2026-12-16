@@ -33,7 +33,7 @@ export function ContactForm() {
       toast.success("Mensaje enviado correctamente. Te responderemos pronto.");
       setForm({ name: "", email: "", subject: "", message: "" });
     } catch {
-      toast.error("Ocurrio un error de conexion al enviar el formulario.");
+      toast.error("Ocurrió un error de conexión al enviar el formulario.");
     } finally {
       setSubmitting(false);
     }
@@ -56,7 +56,7 @@ export function ContactForm() {
         </div>
         <div className="space-y-1.5">
           <label htmlFor="contact-email" className="text-sm font-medium">
-            Correo electronico
+            Correo electrónico
           </label>
           <Input
             id="contact-email"
@@ -78,7 +78,7 @@ export function ContactForm() {
           required
           value={form.subject}
           onChange={(e) => setForm({ ...form, subject: e.target.value })}
-          placeholder="Consulta editorial, correccion de ficha o sugerencia"
+          placeholder="Consulta editorial, corrección de ficha o sugerencia"
         />
       </div>
 

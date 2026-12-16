@@ -33,7 +33,7 @@ interface FilterGroup {
 
 function buildGroups(facets: JobFacets, showJobFilters: boolean): FilterGroup[] {
   const groups: FilterGroup[] = [
-    { key: "dep", title: "Ubicacion", options: facets.departments, scroll: true },
+    { key: "dep", title: "Ubicación", options: facets.departments, scroll: true },
   ];
 
   if (showJobFilters) {
@@ -52,7 +52,7 @@ function buildGroups(facets: JobFacets, showJobFilters: boolean): FilterGroup[] 
 
   groups.push({
     key: "desde",
-    title: "Fecha de publicacion",
+    title: "Fecha de publicación",
     options: RECENCY_OPTIONS.map((option) => ({
       value: option.value,
       label: option.label,
@@ -194,7 +194,7 @@ export function JobFilters({ facets, active, basePath }: JobFiltersProps) {
             className="max-h-[86vh] overflow-y-auto rounded-t-2xl p-0"
           >
             <SheetHeader className="sr-only">
-              <SheetTitle>Filtros de busqueda</SheetTitle>
+              <SheetTitle>Filtros de búsqueda</SheetTitle>
             </SheetHeader>
             <FilterPanel
               groups={groups}

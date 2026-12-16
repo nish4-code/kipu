@@ -69,7 +69,7 @@ export async function PATCH(request: Request) {
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Datos invalidos", details: parsed.error.flatten() },
+      { error: "Datos inválidos", details: parsed.error.flatten() },
       { status: 422 }
     );
   }

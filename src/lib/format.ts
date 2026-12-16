@@ -1,5 +1,5 @@
 export function formatDate(dateString: string | null): string {
-  if (!dateString) return "Segun cronograma";
+  if (!dateString) return "Según cronograma";
   return new Intl.DateTimeFormat("es-PE", {
     day: "2-digit",
     month: "short",
@@ -18,6 +18,6 @@ export function deadlineLabel(dateString: string | null, expired: boolean): stri
   const left = daysLeft(dateString);
   if (left === null) return "Abierto";
   if (left <= 0) return "Cierra hoy";
-  if (left === 1) return "Cierra manana";
-  return `Quedan ${left} dias`;
+  if (left === 1) return "Cierra mañana";
+  return `Quedan ${left} días`;
 }

@@ -216,6 +216,25 @@ export async function getFeed(params: FeedFilters): Promise<FeedPage> {
   return cachedFeed(JSON.stringify(params));
 }
 
+const cachedFeatured = unstable_cache(
+  async (): Promise<OpportunityListItem | null> => {
+    const result = await pool.query<OpportunityListItem>(
+      `SELECT ${LIST_COLUMNS}
+       ${LIST_JOINS}
+       WHERE o.status = 'active' AND o.image_url IS NOT NULL AND o.image_url <> ''
+       ORDER BY COALESCE(o.published_at, ${NEVER_PAST}) DESC, o.id DESC
+       LIMIT 1`
+    );
+    return result.rows[0] ?? null;
+  },
+  ["featured"],
+  { revalidate: 60, tags: [CACHE_TAG] }
+);
+
+export async function getFeaturedOpportunity(): Promise<OpportunityListItem | null> {
+  return cachedFeatured();
+}
+
 const FACET_LIMIT = 24;
 
 export const getJobFacets = unstable_cache(

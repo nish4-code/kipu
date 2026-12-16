@@ -146,7 +146,7 @@ export function SearchBox({
           {value && !loading && (
             <button
               type="button"
-              aria-label="Borrar busqueda"
+              aria-label="Borrar búsqueda"
               onClick={() => {
                 setValue("");
                 setItems([]);

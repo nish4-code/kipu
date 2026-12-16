@@ -11,6 +11,15 @@ function mapEmploymentType(contractType: string | null, modality: string): strin
   return "FULL_TIME";
 }
 
+function mapSalaryUnit(period: string | null): string {
+  const value = (period ?? "").toLowerCase();
+  if (value.startsWith("hora")) return "HOUR";
+  if (value.startsWith("dia") || value.startsWith("día")) return "DAY";
+  if (value.startsWith("semana")) return "WEEK";
+  if (value.startsWith("anual") || value.startsWith("año") || value.startsWith("ano")) return "YEAR";
+  return "MONTH";
+}
+
 export function buildJobPostingSchema(item: Opportunity, siteUrl: string) {
   const baseUrl = siteUrl.replace(/\/$/, "");
   const canonicalUrl = `${baseUrl}${opportunityHref(item.category_slug, item.slug)}`;
@@ -58,7 +67,7 @@ export function buildJobPostingSchema(item: Opportunity, siteUrl: string) {
     schema.jobLocationType = "TELECOMMUTE";
     schema.applicantLocationRequirements = {
       "@type": "Country",
-      name: "Peru",
+      name: "Perú",
     };
   }
 
@@ -72,7 +81,7 @@ export function buildJobPostingSchema(item: Opportunity, siteUrl: string) {
         "@type": "QuantitativeValue",
         minValue: minVal,
         maxValue: maxVal,
-        unitText: "MONTH",
+        unitText: mapSalaryUnit(item.salary_period),
       },
     };
   }
@@ -116,7 +125,15 @@ export function buildArticleSchema(guide: EvergreenGuide, siteUrl: string, siteN
       "@type": "Organization",
       name: siteName,
     },
-    ...(guide.image_url ? { image: [guide.image_url] } : {}),
+    ...(guide.image_url
+      ? {
+          image: [
+            guide.image_url.startsWith("http")
+              ? guide.image_url
+              : `${baseUrl}${guide.image_url}`,
+          ],
+        }
+      : {}),
   };
 }
 
@@ -126,6 +143,7 @@ export function buildWebsiteSchema(siteUrl: string, siteName: string) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteName,
+    alternateName: ["Kipu Perú", "Kipu Convocatorias"],
     url: baseUrl,
     inLanguage: "es-PE",
     potentialAction: {
@@ -145,6 +163,7 @@ export function buildOrganizationSchema(siteUrl: string, siteName: string) {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: siteName,
+    alternateName: "Kipu Perú",
     url: baseUrl,
     areaServed: "PE",
   };

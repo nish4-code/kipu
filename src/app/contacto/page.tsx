@@ -6,12 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 export const metadata: Metadata = {
   title: "Contacto",
   description:
-    "Comunicate con el equipo editorial para reportar actualizaciones, correcciones o consultas generales.",
+    "Comunícate con el equipo editorial para reportar actualizaciones, correcciones o consultas generales.",
   alternates: { canonical: "/contacto" },
 };
 
 export default function ContactPage() {
-  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contacto@convocaperu.pe";
+  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contacto@kipu.vesla.lat";
 
   return (
     <div className="max-w-[72ch] space-y-8 px-4 py-10 sm:px-6 lg:px-10">
@@ -19,7 +19,7 @@ export default function ContactPage() {
         <h1 className="text-3xl font-bold tracking-tight">Contacto</h1>
         <p className="text-muted-foreground">
           Si detectaste una fecha actualizada, un enlace roto o tienes una consulta editorial,
-          escribenos mediante el siguiente formulario o directamente a nuestro correo corporativo.
+          escríbenos mediante el siguiente formulario o directamente a nuestro correo corporativo.
         </p>
       </header>
 
