@@ -260,11 +260,11 @@ export const getJobFacets = unstable_cache(
           `SELECT COUNT(*)::int AS total FROM opportunities o WHERE ${scope}`,
           [categorySlug]
         ),
-        runColumnFacet("department_name"),
-        runColumnFacet("contract_type", 8),
-        runColumnFacet("work_schedule", 8),
-        runColumnFacet("education_level", 12),
-        runColumnFacet("sector_name"),
+        runColumnFacet("department_name", 100),
+        runColumnFacet("contract_type", 12),
+        runColumnFacet("work_schedule", 12),
+        runColumnFacet("education_level", 30),
+        runColumnFacet("sector_name", 60),
         pool.query<{ bucket: string; count: number }>(
           `SELECT CASE
              WHEN ${SALARY_EXPR} <= 1500 THEN 'hasta-1500'

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -28,12 +28,15 @@ interface FilterGroup {
   key: string;
   title: string;
   options: FacetOption[];
-  scroll?: boolean;
+  noun?: string;
 }
+
+const PREVIEW_LIMIT = 8;
+const SEARCH_THRESHOLD = 10;
 
 function buildGroups(facets: JobFacets, showJobFilters: boolean): FilterGroup[] {
   const groups: FilterGroup[] = [
-    { key: "dep", title: "Ubicación", options: facets.departments, scroll: true },
+    { key: "dep", title: "Ubicación", options: facets.departments, noun: "ubicaciones" },
   ];
 
   if (showJobFilters) {
@@ -42,11 +45,17 @@ function buildGroups(facets: JobFacets, showJobFilters: boolean): FilterGroup[] 
         key: "salario",
         title: "Salario mensual",
         options: facets.salary.filter((option) => option.count > 0),
+        noun: "rangos",
       },
-      { key: "contrato", title: "Tipo de contrato", options: facets.contracts },
-      { key: "jornada", title: "Jornada", options: facets.schedules },
-      { key: "educacion", title: "Nivel educativo", options: facets.educations, scroll: true },
-      { key: "sector", title: "Sector", options: facets.sectors, scroll: true }
+      { key: "contrato", title: "Tipo de contrato", options: facets.contracts, noun: "contratos" },
+      { key: "jornada", title: "Jornada", options: facets.schedules, noun: "jornadas" },
+      {
+        key: "educacion",
+        title: "Nivel educativo",
+        options: facets.educations,
+        noun: "niveles",
+      },
+      { key: "sector", title: "Sector", options: facets.sectors, noun: "sectores" }
     );
   }
 
@@ -58,9 +67,174 @@ function buildGroups(facets: JobFacets, showJobFilters: boolean): FilterGroup[] 
       label: option.label,
       count: 0,
     })),
+    noun: "opciones",
   });
 
-  return groups;
+  return groups.filter((group) => group.options.length > 0);
+}
+
+function normalize(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function buildClearHref(filters: FeedFilters, basePath: string): string {
+  const next: Record<string, string> = {};
+  if (filters.query) next.q = filters.query;
+  if (filters.sort && filters.sort !== "recientes") next.orden = filters.sort;
+  const query = new URLSearchParams(next).toString();
+  return query ? `${basePath}?${query}` : basePath;
+}
+
+function FilterSection({
+  group,
+  current,
+  hrefFor,
+  onNavigate,
+}: {
+  group: FilterGroup;
+  current: Record<string, string>;
+  hrefFor: (key: string, value: string) => string;
+  onNavigate?: () => void;
+}) {
+  const [expanded, setExpanded] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const inputId = React.useId();
+  const activeValue = current[group.key];
+  const searchable = group.options.length > SEARCH_THRESHOLD;
+  const normalizedQuery = normalize(query.trim());
+
+  const filteredOptions = React.useMemo(() => {
+    if (!normalizedQuery) return group.options;
+    return group.options
+      .filter((option) => normalize(option.label).includes(normalizedQuery))
+      .sort((a, b) => {
+        const aStarts = normalize(a.label).startsWith(normalizedQuery) ? 0 : 1;
+        const bStarts = normalize(b.label).startsWith(normalizedQuery) ? 0 : 1;
+        return aStarts - bStarts || b.count - a.count;
+      });
+  }, [group.options, normalizedQuery]);
+
+  const visibleOptions = React.useMemo(() => {
+    if (normalizedQuery) return filteredOptions;
+    if (expanded) return group.options;
+    const preview = group.options.slice(0, PREVIEW_LIMIT);
+    if (activeValue && !preview.some((option) => option.value === activeValue)) {
+      const activeOption = group.options.find((option) => option.value === activeValue);
+      if (activeOption) return [...preview, activeOption];
+    }
+    return preview;
+  }, [activeValue, expanded, filteredOptions, group.options, normalizedQuery]);
+
+  const canExpand = !normalizedQuery && group.options.length > PREVIEW_LIMIT;
+
+  return (
+    <section className="border-b px-3 py-3 last:border-b-0">
+      <div className="flex items-center justify-between gap-2 px-1 pb-1.5">
+        <h3 className="text-xs font-semibold text-muted-foreground">{group.title}</h3>
+        {activeValue && (
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+            Activo
+          </span>
+        )}
+      </div>
+
+      {searchable && (
+        <div className="relative pb-2">
+          <label htmlFor={inputId} className="sr-only">
+            Buscar en {group.title.toLowerCase()}
+          </label>
+          <Search className="pointer-events-none absolute left-2.5 top-[18px] h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            id={inputId}
+            type="text"
+            inputMode="search"
+            autoComplete="off"
+            spellCheck={false}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setQuery("");
+              }
+            }}
+            placeholder={`Buscar ${group.title.toLowerCase()}`}
+            className="h-9 w-full rounded-lg border bg-background pl-8 pr-8 text-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-foreground/30 focus:ring-2 focus:ring-ring/20"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={`Limpiar búsqueda de ${group.title.toLowerCase()}`}
+              className="absolute right-1.5 top-[18px] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-0.5">
+        {visibleOptions.map((option) => {
+          const isActive = activeValue === option.value;
+          return (
+            <Link
+              key={option.value}
+              href={hrefFor(group.key, option.value)}
+              onClick={onNavigate}
+              aria-pressed={isActive}
+              className={`flex min-h-9 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm transition-colors ${
+                isActive
+                  ? "bg-foreground font-semibold text-background"
+                  : "hover:bg-muted"
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate">{option.label}</span>
+                {isActive && <Check className="h-3.5 w-3.5 shrink-0" />}
+              </span>
+              {option.count > 0 && (
+                <span
+                  className={`shrink-0 text-[11px] tabular-nums ${
+                    isActive ? "text-background/70" : "text-muted-foreground"
+                  }`}
+                >
+                  {option.count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </div>
+
+      {normalizedQuery && filteredOptions.length === 0 && (
+        <p className="px-2 pt-2 text-xs text-muted-foreground">
+          No encontramos opciones con ese texto.
+        </p>
+      )}
+
+      {canExpand && (
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-primary transition-colors hover:bg-muted"
+        >
+          {expanded
+            ? "Ver menos"
+            : `Ver ${group.options.length} ${group.noun ?? "opciones"}`}
+          {expanded ? (
+            <ChevronUp className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" />
+          )}
+        </button>
+      )}
+    </section>
+  );
 }
 
 function FilterPanel({
@@ -88,23 +262,22 @@ function FilterPanel({
     return query ? `${basePath}?${query}` : basePath;
   };
 
-  const clearHref = () => {
-    const next: Record<string, string> = {};
-    if (filters.query) next.q = filters.query;
-    if (filters.sort && filters.sort !== "recientes") next.orden = filters.sort;
-    const query = new URLSearchParams(next).toString();
-    return query ? `${basePath}?${query}` : basePath;
-  };
-
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 px-4 py-4">
-        <h2 className="font-heading text-lg font-extrabold">Filtros</h2>
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b bg-card/95 px-4 py-3 backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <h2 className="font-heading text-lg font-extrabold">Filtros</h2>
+          {activeCount > 0 && (
+            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+              {activeCount}
+            </span>
+          )}
+        </div>
         {activeCount > 0 && (
           <Link
-            href={clearHref()}
+            href={buildClearHref(filters, basePath)}
             onClick={onNavigate}
-            className="text-xs font-bold text-primary"
+            className="rounded-full border px-2.5 py-1 text-xs font-bold text-primary transition-colors hover:bg-muted"
           >
             Limpiar
           </Link>
@@ -113,40 +286,13 @@ function FilterPanel({
 
       <div className="border-t">
         {groups.map((group) => (
-          <section key={group.key} className="border-b px-3 py-3 last:border-b-0">
-            <h3 className="px-1 pb-1.5 text-xs font-semibold text-muted-foreground">
-              {group.title}
-            </h3>
-            <div className={group.scroll ? "lg:max-h-52 lg:overflow-y-auto lg:pr-1" : ""}>
-              {group.options.map((option) => {
-                const isActive = current[group.key] === option.value;
-                return (
-                  <Link
-                    key={option.value}
-                    href={hrefFor(group.key, option.value)}
-                    onClick={onNavigate}
-                    aria-pressed={isActive}
-                    className={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors ${
-                      isActive
-                        ? "bg-foreground font-semibold text-background"
-                        : "hover:bg-muted"
-                    }`}
-                  >
-                    <span className="truncate">{option.label}</span>
-                    {option.count > 0 && (
-                      <span
-                        className={`shrink-0 text-[11px] tabular-nums ${
-                          isActive ? "text-background/70" : "text-muted-foreground"
-                        }`}
-                      >
-                        {option.count}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
+          <FilterSection
+            key={group.key}
+            group={group}
+            current={current}
+            hrefFor={hrefFor}
+            onNavigate={onNavigate}
+          />
         ))}
 
         <section className="px-3 py-3">
@@ -155,7 +301,7 @@ function FilterPanel({
             href={hrefFor("remoto", "1")}
             onClick={onNavigate}
             aria-pressed={Boolean(current.remoto)}
-            className={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors ${
+            className={`flex min-h-9 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm transition-colors ${
               current.remoto
                 ? "bg-foreground font-semibold text-background"
                 : "hover:bg-muted"
@@ -191,7 +337,7 @@ export function JobFilters({ facets, active, basePath }: JobFiltersProps) {
           </SheetTrigger>
           <SheetContent
             side="bottom"
-            className="max-h-[86vh] overflow-y-auto rounded-t-2xl p-0"
+            className="max-h-[86vh] overflow-y-auto rounded-t-2xl p-0 [scrollbar-width:thin]"
           >
             <SheetHeader className="sr-only">
               <SheetTitle>Filtros de búsqueda</SheetTitle>
@@ -206,7 +352,10 @@ export function JobFilters({ facets, active, basePath }: JobFiltersProps) {
         </Sheet>
       </div>
 
-      <aside className="sticky top-20 hidden max-h-[calc(100vh-6rem)] self-start overflow-y-auto rounded-2xl border bg-card lg:block">
+      <aside
+        aria-label="Filtros de búsqueda"
+        className="sticky top-20 hidden max-h-[calc(100vh-6rem)] self-start overflow-y-auto rounded-2xl border bg-card lg:block [scrollbar-width:thin]"
+      >
         <FilterPanel groups={groups} filters={active} basePath={basePath} />
       </aside>
     </>
@@ -248,13 +397,22 @@ export function ActiveFilterChips({
           <Link
             key={entry.key}
             href={query ? `${basePath}?${query}` : basePath}
-            className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-muted"
           >
             {entry.label}
             <X className="h-3.5 w-3.5 text-muted-foreground" />
           </Link>
         );
       })}
+      {entries.length > 1 && (
+        <Link
+          href={buildClearHref(active, basePath)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-dashed px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-muted"
+        >
+          Limpiar todo
+          <X className="h-3.5 w-3.5" />
+        </Link>
+      )}
     </div>
   );
 }

@@ -11,5 +11,7 @@ export async function POST(request: Request) {
     "SELECT * FROM refresh_expired_opportunities()"
   );
   revalidateTag("opportunities", "max");
+  revalidateTag("job-facets", "max");
+  revalidateTag("categories", "max");
   return NextResponse.json({ ok: true, ...result.rows[0] });
 }
