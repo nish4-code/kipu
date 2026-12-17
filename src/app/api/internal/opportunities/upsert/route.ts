@@ -21,7 +21,7 @@ const opportunityPayloadSchema = z.object({
   entity_slug: z.string().min(2).max(120),
   entity_name: z.string().min(2).max(200).optional(),
   external_code: z.string().max(120).optional().nullable(),
-  title: z.string().min(10).max(240),
+  title: z.string().min(3).max(240),
   meta_description: z.string().min(20).max(320),
   location: z.string().min(2).max(160),
   benefit_summary: z.string().min(2).max(200),
@@ -230,7 +230,7 @@ export async function POST(request: Request) {
 
     await client.query("SELECT * FROM refresh_expired_opportunities()");
     await client.query("COMMIT");
-    revalidateTag("opportunities", "max");
+    revalidateTag("opportunities", { expire: 0 });
 
     return NextResponse.json({ ok: true, processed: insertedOrUpdated });
   } catch (error) {

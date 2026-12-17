@@ -10,8 +10,7 @@ export async function POST(request: Request) {
   const result = await pool.query<{ newly_expired: number; newly_noindexed: number }>(
     "SELECT * FROM refresh_expired_opportunities()"
   );
-  revalidateTag("opportunities", "max");
-  revalidateTag("job-facets", "max");
-  revalidateTag("categories", "max");
+  revalidateTag("opportunities", { expire: 0 });
+  revalidateTag("categories", { expire: 0 });
   return NextResponse.json({ ok: true, ...result.rows[0] });
 }

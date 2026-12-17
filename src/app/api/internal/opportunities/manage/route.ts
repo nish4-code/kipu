@@ -126,6 +126,6 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Ficha no encontrada" }, { status: 404 });
   }
 
-  revalidateTag("opportunities", "max");
+  revalidateTag("opportunities", { expire: 0 });
   return NextResponse.json({ ok: true, item: result.rows[0] });
 }

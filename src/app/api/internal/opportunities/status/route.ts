@@ -55,6 +55,6 @@ export async function POST(request: Request) {
 
   const result = await pool.query(sql, values);
   await pool.query("SELECT * FROM refresh_expired_opportunities()");
-  revalidateTag("opportunities", "max");
+  revalidateTag("opportunities", { expire: 0 });
   return NextResponse.json({ ok: true, updated: result.rowCount });
 }
