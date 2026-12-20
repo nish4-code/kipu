@@ -89,7 +89,7 @@ async function runFeed(params: FeedFilters): Promise<FeedPage> {
   const limit = Math.min(Math.max(params.limit ?? FEED_PAGE_SIZE, 1), 48);
   const sort = params.sort ?? "recientes";
   const values: unknown[] = [];
-  const conditions: string[] = ["o.status = 'active'"];
+  const conditions: string[] = ["o.status = 'active'", "o.country_code = 'pe'"];
 
   if (params.categorySlug) {
     values.push(params.categorySlug);
@@ -221,7 +221,8 @@ const cachedFeatured = unstable_cache(
     const result = await pool.query<OpportunityListItem>(
       `SELECT ${LIST_COLUMNS}
        ${LIST_JOINS}
-       WHERE o.status = 'active' AND o.image_url IS NOT NULL AND o.image_url <> ''
+       WHERE o.status = 'active' AND o.country_code = 'pe'
+         AND o.image_url IS NOT NULL AND o.image_url <> ''
        ORDER BY COALESCE(o.published_at, ${NEVER_PAST}) DESC, o.id DESC
        LIMIT 1`
     );
@@ -239,7 +240,7 @@ const FACET_LIMIT = 24;
 
 export const getJobFacets = unstable_cache(
   async (categorySlug: string): Promise<JobFacets> => {
-    const scope = `o.status = 'active' AND o.category_id = (SELECT id FROM categories WHERE slug = $1)`;
+    const scope = `o.status = 'active' AND o.country_code = 'pe' AND o.category_id = (SELECT id FROM categories WHERE slug = $1)`;
 
     const runColumnFacet = async (column: string, limit = FACET_LIMIT) => {
       const result = await pool.query<{ value: string; count: number }>(
@@ -317,6 +318,7 @@ export async function searchSuggestions(
     `SELECT o.slug, o.title, c.slug AS category_slug, c.name AS category_name, e.short_name AS entity_short_name
      ${LIST_JOINS}
      WHERE o.status = 'active'
+       AND o.country_code = 'pe'
        AND o.search_vector @@ to_tsquery('simple', $1)
        ${categoryClause}
      ORDER BY ts_rank(o.search_vector, to_tsquery('simple', $1)) DESC, o.id DESC
@@ -334,6 +336,7 @@ export async function searchSuggestions(
     `SELECT o.slug, o.title, c.slug AS category_slug, c.name AS category_name, e.short_name AS entity_short_name
      ${LIST_JOINS}
      WHERE o.status = 'active'
+       AND o.country_code = 'pe'
        AND word_similarity($1, o.title_search) > 0.4
        ${categoryClause}
      ORDER BY word_similarity($1, o.title_search) DESC, o.id DESC
@@ -371,7 +374,7 @@ export const getCategoryCounts = unstable_cache(
     const result = await pool.query<{ slug: string; total: string }>(
       `SELECT c.slug, COUNT(o.id)::text AS total
        FROM categories c
-       LEFT JOIN opportunities o ON o.category_id = c.id AND o.status = 'active'
+       LEFT JOIN opportunities o ON o.category_id = c.id AND o.status = 'active' AND o.country_code = 'pe'
        GROUP BY c.slug`
     );
     const counts: Record<string, number> = {};
@@ -387,6 +390,7 @@ export const getClosingSoon = unstable_cache(
     const result = await pool.query<OpportunityListItem>(
       `SELECT ${LIST_COLUMNS} ${LIST_JOINS}
        WHERE o.status = 'active'
+         AND o.country_code = 'pe'
          AND o.deadline_at IS NOT NULL
          AND o.deadline_at BETWEEN NOW() AND NOW() + INTERVAL '14 days'
        ORDER BY o.deadline_at ASC
@@ -401,7 +405,7 @@ export const getClosingSoon = unstable_cache(
 
 export async function getOpportunityBySlug(slug: string): Promise<Opportunity | null> {
   const result = await pool.query<Opportunity>(
-    `SELECT ${FULL_COLUMNS} ${LIST_JOINS} WHERE o.slug = $1 LIMIT 1`,
+    `SELECT ${FULL_COLUMNS} ${LIST_JOINS} WHERE o.slug = $1 AND o.country_code = 'pe' LIMIT 1`,
     [slug]
   );
   return result.rows[0] ?? null;
@@ -415,6 +419,7 @@ export async function getActiveRelatedOpportunities(
   const result = await pool.query<OpportunityListItem>(
     `SELECT ${LIST_COLUMNS} ${LIST_JOINS}
      WHERE o.category_id = $1 AND o.id <> $2 AND o.status = 'active'
+       AND o.country_code = 'pe'
      ORDER BY o.id DESC
      LIMIT $3`,
     [categoryId, excludeId, limit]
@@ -457,7 +462,7 @@ export const SITEMAP_CHUNK = 5000;
 
 export async function getSitemapChunkCount(): Promise<number> {
   const result = await pool.query<{ total: string }>(
-    `SELECT COUNT(*)::text AS total FROM opportunities WHERE status = 'active' AND is_noindex = FALSE`
+    `SELECT COUNT(*)::text AS total FROM opportunities WHERE status = 'active' AND is_noindex = FALSE AND country_code = 'pe'`
   );
   return Math.max(1, Math.ceil(Number(result.rows[0].total) / SITEMAP_CHUNK));
 }
@@ -469,7 +474,7 @@ export async function getSitemapOpportunities(
     `SELECT o.slug, c.slug AS category_slug, ${ISO("o.updated_at")} AS updated_at
      FROM opportunities o
      INNER JOIN categories c ON c.id = o.category_id
-     WHERE o.status = 'active' AND o.is_noindex = FALSE
+     WHERE o.status = 'active' AND o.is_noindex = FALSE AND o.country_code = 'pe'
      ORDER BY o.id DESC
      LIMIT $1 OFFSET $2`,
     [SITEMAP_CHUNK, chunk * SITEMAP_CHUNK]

@@ -45,8 +45,8 @@ const opportunityPayloadSchema = z.object({
   work_schedule: z.string().max(80).optional().nullable(),
   education_level: z.string().max(120).optional().nullable(),
   experience_years: z.number().nonnegative().max(60).optional().nullable(),
-  salary_min: z.number().nonnegative().max(1000000).optional().nullable(),
-  salary_max: z.number().nonnegative().max(1000000).optional().nullable(),
+  salary_min: z.number().nonnegative().max(99999999).optional().nullable(),
+  salary_max: z.number().nonnegative().max(99999999).optional().nullable(),
   salary_currency: z.string().length(3).optional().nullable(),
   salary_period: z.string().max(20).optional().nullable(),
   salary_disclosed: z.boolean().optional(),
@@ -59,6 +59,7 @@ const opportunityPayloadSchema = z.object({
   open_positions: z.number().int().nonnegative().max(100000).optional().nullable(),
   application_url: z.string().url().optional().nullable(),
   is_remote: z.boolean().optional(),
+  country_code: z.string().length(2).optional().nullable(),
 });
 
 const batchSchema = z.object({
@@ -127,7 +128,8 @@ export async function POST(request: Request) {
            source_key, sector_name, contract_type, work_schedule, education_level,
            experience_years, salary_min, salary_max, salary_currency, salary_period,
            salary_disclosed, salary_note, department_code, province_code, district_code,
-           department_name, company_logo_url, open_positions, application_url, is_remote
+           department_name, company_logo_url, open_positions, application_url, is_remote,
+           country_code
          ) VALUES (
            $1, $2, $3, $4, $5,
            $6, $7, $8, $9, $10,
@@ -137,7 +139,8 @@ export async function POST(request: Request) {
            $24, $25, $26, $27, $28,
            $29, $30, $31, $32, $33,
            $34, $35, $36, $37, $38,
-           $39, $40, $41, $42, $43
+           $39, $40, $41, $42, $43,
+           $44
          )
          ON CONFLICT (source_hash) DO UPDATE SET
            title = EXCLUDED.title,
@@ -177,6 +180,7 @@ export async function POST(request: Request) {
            open_positions = COALESCE(EXCLUDED.open_positions, opportunities.open_positions),
            application_url = COALESCE(EXCLUDED.application_url, opportunities.application_url),
            is_remote = EXCLUDED.is_remote OR opportunities.is_remote,
+           country_code = COALESCE(EXCLUDED.country_code, opportunities.country_code),
            status = 'active',
            updated_at = NOW()`,
         [
@@ -223,6 +227,7 @@ export async function POST(request: Request) {
           item.open_positions ?? null,
           item.application_url ?? null,
           item.is_remote ?? false,
+          item.country_code?.toLowerCase() ?? "pe",
         ]
       );
       insertedOrUpdated += 1;

@@ -88,6 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
          FROM opportunities o
          INNER JOIN categories c ON c.id = o.category_id
          WHERE o.status = 'active'
+           AND o.country_code = 'pe'
            AND o.is_noindex = FALSE
            AND (o.deadline_at IS NULL OR o.deadline_at >= NOW())
            AND LENGTH(TRIM(COALESCE(o.title, ''))) >= 10

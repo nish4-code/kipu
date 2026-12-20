@@ -26,7 +26,7 @@ const SOCIAL_JOINS = `
   INNER JOIN categories c ON c.id = o.category_id
   INNER JOIN entities e ON e.id = o.entity_id`;
 
-const ACTIVE_CONDITION = `o.status = 'active' AND (o.deadline_at IS NULL OR o.deadline_at >= NOW())`;
+const ACTIVE_CONDITION = `o.status = 'active' AND o.country_code = 'pe' AND (o.deadline_at IS NULL OR o.deadline_at >= NOW())`;
 
 function normalize(row: Record<string, unknown>): SocialOpportunity {
   const asNumber = (value: unknown) =>
