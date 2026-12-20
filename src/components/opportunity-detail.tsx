@@ -11,6 +11,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { OpportunityCard } from "@/components/opportunity-card";
+import { ChannelInviteCard } from "@/components/channel-links";
 import {
   Accordion,
   AccordionContent,
@@ -284,7 +285,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="space-y-4 rounded-2xl border bg-card p-5">
             <h2 className="font-heading text-lg font-bold">Datos clave</h2>
             <dl className="space-y-4">
@@ -311,6 +312,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
               Confirma cronograma y anexos en {item.entity_name}.
             </p>
           </div>
+          {!isExpired && <ChannelInviteCard compact />}
         </aside>
       </div>
 

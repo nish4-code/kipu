@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { OpportunityFeed } from "@/components/opportunity-feed";
+import { ChannelButtons } from "@/components/channel-links";
 import { SearchBox } from "@/components/search-box";
 import { guideCoverImage } from "@/lib/guide-covers";
 import { PERU_REGIONS } from "@/lib/regions";
@@ -121,6 +122,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               </span>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="border-b px-4 py-4 sm:px-6 lg:px-10">
+        <div className="flex flex-col gap-4 rounded-2xl border bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="space-y-1">
+            <p className="text-sm font-extrabold sm:text-base">
+              Recibe alertas de nuevas convocatorias al instante
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Avisos diarios de empleos, becas y subsidios en nuestros canales oficiales de WhatsApp
+              y Telegram.
+            </p>
+          </div>
+          <ChannelButtons className="shrink-0" />
         </div>
       </section>
 

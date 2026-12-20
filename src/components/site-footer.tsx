@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChannelFooterLinks } from "@/components/channel-links";
 
 const RUBROS = [
   { href: "/categoria/empleos-y-practicas", label: "Empleos y Prácticas", cat: "empleos-y-practicas" },
@@ -68,11 +69,17 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-1 border-t pt-5 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-          <p>
-            {year} {siteName}. Información referencial basada en fuentes públicas.
-          </p>
-          <p>Hecho en Perú.</p>
+        <div className="mt-10 flex flex-col gap-4 border-t pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p>
+              {year} {siteName}. Información referencial basada en fuentes públicas.
+            </p>
+            <p>Hecho en Perú.</p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-semibold text-foreground/80">Alertas diarias en canales oficiales</p>
+            <ChannelFooterLinks className="text-xs" />
+          </div>
         </div>
       </div>
     </footer>

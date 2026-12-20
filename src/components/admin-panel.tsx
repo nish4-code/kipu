@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Check, ExternalLink, Lock, RefreshCw, Save, Search, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface AdminOpportunity {
@@ -191,6 +191,9 @@ export function AdminPanel() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/admin/social" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Generador social
+          </Link>
           <Button variant="outline" size="sm" onClick={runMaintenance}>
             <RefreshCw className="mr-1.5 h-4 w-4" />
             Actualizar vencidas
