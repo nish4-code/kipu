@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Search } from "lucide-react";
+import { Bookmark, Menu, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,6 +21,8 @@ const NAV_LINKS = [
 ];
 
 const EXTRA_LINKS = [
+  { href: "/herramientas", label: "Herramientas gratuitas" },
+  { href: "/guardados", label: "Mis guardados" },
   { href: "/guias", label: "Guías prácticas" },
   { href: "/sobre-nosotros", label: "Sobre nosotros" },
   { href: "/contacto", label: "Contacto" },
@@ -30,7 +32,7 @@ export function SiteHeader() {
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Kipu Perú";
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-lg print:hidden">
       <div className="flex h-14 w-full items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:px-10">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary font-heading text-xl font-extrabold text-primary-foreground">
@@ -53,6 +55,12 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link
+            href="/herramientas"
+            className="rounded-full px-3.5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            Herramientas
+          </Link>
+          <Link
             href="/guias"
             className="rounded-full px-3.5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
@@ -61,6 +69,13 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/guardados"
+            aria-label="Mis ofertas guardadas"
+            className={buttonVariants({ variant: "outline", size: "icon", className: "h-10 w-10 rounded-full" })}
+          >
+            <Bookmark className="h-4 w-4" />
+          </Link>
           <Link
             href="/#buscar"
             aria-label="Buscar oportunidades"

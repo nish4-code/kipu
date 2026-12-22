@@ -18,7 +18,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegación principal móvil"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur-lg lg:hidden"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur-lg lg:hidden print:hidden"
     >
       <ul className="grid grid-cols-5">
         {ITEMS.map((item) => {

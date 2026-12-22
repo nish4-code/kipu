@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Building2,
+  Calculator,
   CalendarClock,
   CheckCircle2,
   ExternalLink,
@@ -10,7 +11,9 @@ import {
   ShieldAlert,
   Wallet,
 } from "lucide-react";
+import { InteractiveChecklist } from "@/components/interactive-checklist";
 import { OpportunityCard } from "@/components/opportunity-card";
+import { SaveButton } from "@/components/save-button";
 import { ChannelInviteCard } from "@/components/channel-links";
 import {
   Accordion,
@@ -203,17 +206,11 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
             </ol>
           </section>
 
-          <section className="rounded-2xl bg-secondary p-5 sm:p-6">
-            <h2 className="text-xl font-extrabold">{item.contextual_block_title}</h2>
-            <ul className="mt-4 grid gap-2.5 text-sm md:grid-cols-2">
-              {item.contextual_checklist.map((check, index) => (
-                <li key={index} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span>{check}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <InteractiveChecklist
+            slug={item.slug}
+            title={item.contextual_block_title}
+            items={item.contextual_checklist}
+          />
 
           <section className="space-y-3">
             <h2 className="text-2xl font-extrabold">Resumen en tabla</h2>
@@ -308,6 +305,31 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
               {item.official_source_label}
               <ExternalLink className="h-4 w-4" />
             </a>
+            <SaveButton
+              item={{
+                slug: item.slug,
+                category_slug: item.category_slug,
+                category_name: item.category_name,
+                title: item.title,
+                entity_name: item.entity_name,
+                location: item.department_name ?? item.location,
+                benefit_summary: item.benefit_summary,
+                deadline_at: item.deadline_at,
+              }}
+            />
+            {item.category_slug === "empleos-y-practicas" && (
+              <Link
+                href={`/herramientas/calculadora-sueldo-neto${
+                  item.salary_min || item.salary_max
+                    ? `?monto=${Math.round(Number(item.salary_max ?? item.salary_min))}`
+                    : ""
+                }`}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-secondary px-4 text-xs font-bold text-foreground hover:bg-muted"
+              >
+                <Calculator className="h-4 w-4" />
+                Calcular sueldo neto
+              </Link>
+            )}
             <p className="text-xs leading-relaxed text-muted-foreground">
               Confirma cronograma y anexos en {item.entity_name}.
             </p>

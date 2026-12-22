@@ -7,6 +7,7 @@ import { ActiveFilterChips, JobFilters } from "@/components/job-filters";
 import { OpportunityFeed } from "@/components/opportunity-feed";
 import { SearchBox } from "@/components/search-box";
 import { SortSelect } from "@/components/sort-select";
+import { TelegramBanner } from "@/components/telegram-banner";
 import { countActiveFilters, parseFilters, toQuery } from "@/lib/filters";
 import { getCategoryBySlug, getFeed, getJobFacets } from "@/lib/queries";
 
@@ -140,6 +141,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 basePath={`/categoria/${category.slug}`}
               />
             )}
+
+            <TelegramBanner categoryName={category.name} />
 
             {feed.items.length === 0 ? (
               <div className="rounded-2xl border border-dashed p-10 text-center">

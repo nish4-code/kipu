@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Building2, CalendarClock, MapPin, Wallet } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
+import { SaveButton } from "@/components/save-button";
 import { formatSalaryRange } from "@/lib/filters";
 import { deadlineLabel } from "@/lib/format";
 import { opportunityHref } from "@/lib/routes";
@@ -56,6 +57,19 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
               <p className="truncate text-xs text-muted-foreground">{item.sector_name}</p>
             )}
           </div>
+          <SaveButton
+            compact
+            item={{
+              slug: item.slug,
+              category_slug: item.category_slug,
+              category_name: item.category_name,
+              title: item.title,
+              entity_name: item.entity_name,
+              location: place,
+              benefit_summary: salary,
+              deadline_at: item.deadline_at,
+            }}
+          />
         </div>
 
         <div className="flex flex-1 flex-col gap-2.5 p-4">
@@ -137,13 +151,28 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
             <p className="truncate text-xs text-muted-foreground">{item.category_name}</p>
           </div>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-            isExpired ? "bg-foreground text-background" : "bg-secondary text-foreground"
-          }`}
-        >
-          {label}
-        </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span
+            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              isExpired ? "bg-foreground text-background" : "bg-secondary text-foreground"
+            }`}
+          >
+            {label}
+          </span>
+          <SaveButton
+            compact
+            item={{
+              slug: item.slug,
+              category_slug: item.category_slug,
+              category_name: item.category_name,
+              title: item.title,
+              entity_name: item.entity_name,
+              location: item.department_name ?? item.location,
+              benefit_summary: highlightText,
+              deadline_at: item.deadline_at,
+            }}
+          />
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">

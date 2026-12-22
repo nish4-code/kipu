@@ -252,7 +252,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
                   <Image
-                    src={guideCoverImage(guide.image_url, guide.category_slug)}
+                    src={guideCoverImage(guide.image_url, guide.category_slug, guide.slug)}
                     alt={guide.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"

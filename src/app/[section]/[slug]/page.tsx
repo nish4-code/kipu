@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { OpportunityDetail } from "@/components/opportunity-detail";
-import { getActiveRelatedOpportunities, getOpportunityBySlug } from "@/lib/queries";
+import {
+  getActiveRelatedOpportunities,
+  getOpportunityBySlug,
+  getOpportunityRedirectTarget,
+} from "@/lib/queries";
 import { categoryForSection, opportunityHref, sectionForCategory } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +41,10 @@ export default async function NicheOpportunityPage({ params }: NicheDetailProps)
 
   const item = await getOpportunityBySlug(slug);
   if (!item) {
+    const redirected = await getOpportunityRedirectTarget(slug);
+    if (redirected) {
+      permanentRedirect(opportunityHref(redirected.category_slug, redirected.slug));
+    }
     notFound();
   }
 

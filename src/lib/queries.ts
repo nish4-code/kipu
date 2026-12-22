@@ -411,6 +411,24 @@ export async function getOpportunityBySlug(slug: string): Promise<Opportunity | 
   return result.rows[0] ?? null;
 }
 
+export async function getOpportunityRedirectTarget(
+  legacySlug: string
+): Promise<{ slug: string; category_slug: string } | null> {
+  try {
+    const result = await pool.query<{ slug: string; category_slug: string }>(
+      `SELECT o.slug, c.slug AS category_slug
+       FROM opportunities o
+       INNER JOIN categories c ON c.id = o.category_id
+       WHERE o.legacy_slug = $1 AND o.country_code = 'pe'
+       LIMIT 1`,
+      [legacySlug]
+    );
+    return result.rows[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getActiveRelatedOpportunities(
   categoryId: number,
   excludeId: number,

@@ -10,11 +10,13 @@ const RUBROS = [
 ];
 
 const LEGAL = [
+  { href: "/herramientas", label: "Herramientas Gratuitas" },
+  { href: "/guardados", label: "Mis Guardados" },
+  { href: "/guias", label: "Guías y Blog" },
   { href: "/sobre-nosotros", label: "Acerca de" },
   { href: "/politica-de-privacidad", label: "Política de Privacidad" },
   { href: "/terminos-y-condiciones", label: "Aviso Legal y Términos de Uso" },
   { href: "/contacto", label: "Contacto" },
-  { href: "/guias", label: "Guías y Blog" },
 ];
 
 export function SiteFooter() {
@@ -22,7 +24,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t bg-card">
+    <footer className="mt-16 border-t bg-card print:hidden">
       <div className="w-full px-4 py-10 sm:px-6 lg:px-10">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>

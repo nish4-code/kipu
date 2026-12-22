@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: GuideDetailProps): Promise<Me
   if (!guide) {
     return { title: "Guía no encontrada" };
   }
-  const cover = guideCoverImage(guide.image_url, guide.category_slug);
+  const cover = guideCoverImage(guide.image_url, guide.category_slug, guide.slug);
   return {
     title: guide.title,
     description: guide.meta_description,
@@ -51,7 +51,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Kipu Perú";
-  const cover = guideCoverImage(guide.image_url, guide.category_slug);
+  const cover = guideCoverImage(guide.image_url, guide.category_slug, guide.slug);
 
   const articleSchema = buildArticleSchema({ ...guide, image_url: cover }, siteUrl, siteName);
   const breadcrumbSchema = buildBreadcrumbSchema(

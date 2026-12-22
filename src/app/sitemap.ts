@@ -56,6 +56,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "hourly", priority: 1.0 },
+    { url: `${baseUrl}/herramientas`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/herramientas/calculadora-sueldo-neto`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${baseUrl}/herramientas/calculadora-experiencia-cas`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${baseUrl}/herramientas/generador-cv`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${baseUrl}/herramientas/simulacros`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${baseUrl}/guias`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/sobre-nosotros`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: `${baseUrl}/politica-de-privacidad`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },

@@ -44,14 +44,14 @@ export const metadata: Metadata = {
     title: `${siteName} | Convocatorias, Empleos, Becas y Tramites en Peru`,
     description:
       "Encuentra convocatorias vigentes, sueldos, requisitos y enlaces oficiales en todo el Peru.",
-    images: [{ url: "/images/guides/empleos.jpg", width: 1200, height: 675, alt: siteName }],
+    images: [{ url: "/images/guides/empleos.webp", width: 960, height: 540, alt: siteName }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${siteName} | Convocatorias y Empleos en Peru`,
     description:
       "Convocatorias laborales, becas, programas sociales, licitaciones y tramites en fichas claras.",
-    images: ["/images/guides/empleos.jpg"],
+    images: ["/images/guides/empleos.webp"],
   },
   robots: {
     index: true,
