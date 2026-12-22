@@ -1,433 +1,559 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { Check, ExternalLink, Lock, RefreshCw, Save, Search, XCircle } from "lucide-react";
+import {
+  BarChart3,
+  Eye,
+  Globe,
+  Lock,
+  LogOut,
+  Monitor,
+  RefreshCw,
+  Save,
+  Settings,
+  Shield,
+  Smartphone,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-interface AdminOpportunity {
-  id: number;
-  slug: string;
-  title: string;
-  location: string;
-  benefit_summary: string;
-  modality: string;
-  status: "draft" | "active" | "expired" | "archived";
-  closed_manually: boolean;
-  official_source_url: string;
-  deadline_at: string | null;
-  category_name: string;
-  entity_short_name: string | null;
-  entity_name: string;
+interface StatsPayload {
+  summary: {
+    views_today: number;
+    unique_today: number;
+    views_7d: number;
+    unique_7d: number;
+    views_30d: number;
+    unique_30d: number;
+  };
+  devices: {
+    mobile: number;
+    desktop: number;
+  };
+  daily: { day: string; views: number; unique_visitors: number }[];
+  topPages: { path: string; views: number }[];
+  topReferrers: { referrer: string; views: number }[];
+  content: {
+    active_opps: number;
+    published_guides: number;
+  };
 }
 
-const STORAGE_KEY = "kipu_admin_token";
-
-function toDateInput(iso: string | null): string {
-  if (!iso) return "";
-  return iso.slice(0, 10);
+interface SiteSettingsState {
+  adsense_enabled: boolean;
+  adsense_auto_ads: boolean;
+  adsense_client_id: string;
+  adsense_slot_header: string;
+  adsense_slot_in_article: string;
+  adsense_slot_sidebar: string;
+  ga_measurement_id: string;
 }
 
-function addDaysIso(days: number): string {
-  const target = new Date();
-  target.setDate(target.getDate() + days);
-  target.setHours(23, 59, 59, 0);
-  return target.toISOString();
+interface AdminPanelProps {
+  embedded?: boolean;
 }
 
-export function AdminPanel() {
-  const [token, setToken] = React.useState("");
-  const [tokenInput, setTokenInput] = React.useState("");
-  const [items, setItems] = React.useState<AdminOpportunity[]>([]);
-  const [query, setQuery] = React.useState("");
-  const [statusFilter, setStatusFilter] = React.useState("all");
+const EMPTY_SETTINGS: SiteSettingsState = {
+  adsense_enabled: false,
+  adsense_auto_ads: true,
+  adsense_client_id: "",
+  adsense_slot_header: "",
+  adsense_slot_in_article: "",
+  adsense_slot_sidebar: "",
+  ga_measurement_id: "",
+};
+
+export function AdminPanel({ embedded = false }: AdminPanelProps) {
+  const [authenticated, setAuthenticated] = React.useState(false);
+  const [checkingAuth, setCheckingAuth] = React.useState(true);
+  const [panelOpen, setPanelOpen] = React.useState(!embedded);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [submittingLogin, setSubmittingLogin] = React.useState(false);
+
+  const [tab, setTab] = React.useState<"stats" | "adsense">("stats");
+  const [stats, setStats] = React.useState<StatsPayload | null>(null);
+  const [settings, setSettings] = React.useState<SiteSettingsState>(EMPTY_SETTINGS);
   const [loading, setLoading] = React.useState(false);
-  const [editingId, setEditingId] = React.useState<number | null>(null);
-  const [draft, setDraft] = React.useState<{
-    title: string;
-    location: string;
-    benefit_summary: string;
-    modality: string;
-    deadline_date: string;
-    status: "draft" | "active" | "expired" | "archived";
-  } | null>(null);
+  const [saving, setSaving] = React.useState(false);
 
   React.useEffect(() => {
-    const saved = sessionStorage.getItem(STORAGE_KEY) ?? "";
-    if (saved) setToken(saved);
+    let active = true;
+    fetch("/api/admin/login")
+      .then((res) => res.json())
+      .then((data: { authenticated?: boolean }) => {
+        if (!active) return;
+        setAuthenticated(Boolean(data.authenticated));
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const fetchItems = React.useCallback(
-    async (activeToken: string, search: string, status: string) => {
-      if (!activeToken) return;
-      setLoading(true);
-      try {
-        const params = new URLSearchParams({ limit: "40" });
-        if (search.trim()) params.set("q", search.trim());
-        if (status !== "all") params.set("status", status);
-        const res = await fetch(`/api/internal/opportunities/manage?${params.toString()}`, {
-          headers: { Authorization: `Bearer ${activeToken}` },
-        });
-        if (res.status === 401) {
-          sessionStorage.removeItem(STORAGE_KEY);
-          setToken("");
-          toast.error("Token inválido");
-          return;
-        }
-        const data = (await res.json()) as { items: AdminOpportunity[] };
-        setItems(data.items ?? []);
-      } catch {
-        toast.error("No se pudo cargar el listado");
-      } finally {
-        setLoading(false);
+  const loadDashboard = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const [statsRes, settingsRes] = await Promise.all([
+        fetch("/api/admin/stats"),
+        fetch("/api/admin/settings"),
+      ]);
+      if (statsRes.status === 401 || settingsRes.status === 401) {
+        setAuthenticated(false);
+        return;
       }
-    },
-    []
-  );
+      if (statsRes.ok) {
+        setStats((await statsRes.json()) as StatsPayload);
+      }
+      if (settingsRes.ok) {
+        const data = (await settingsRes.json()) as { settings: SiteSettingsState };
+        setSettings(data.settings);
+      }
+    } catch {
+      toast.error("No se pudieron cargar las estadisticas");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   React.useEffect(() => {
-    if (!token) return;
-    const timer = setTimeout(() => {
-      void fetchItems(token, query, statusFilter);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [token, query, statusFilter, fetchItems]);
+    if (!authenticated || !panelOpen) return;
+    void loadDashboard();
+  }, [authenticated, panelOpen, loadDashboard]);
 
-  const handleLogin = (event: React.FormEvent) => {
+  const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
-    const cleaned = tokenInput.trim();
-    if (!cleaned) return;
-    sessionStorage.setItem(STORAGE_KEY, cleaned);
-    setToken(cleaned);
-    setTokenInput("");
-  };
-
-  const quickUpdate = async (
-    item: AdminOpportunity,
-    patch: Record<string, unknown>,
-    successMsg: string
-  ) => {
+    setSubmittingLogin(true);
     try {
-      const res = await fetch("/api/internal/opportunities/manage", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ id: item.id, ...patch }),
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
+      const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        toast.error("No se pudo actualizar la ficha");
+        toast.error(data.error ?? "Credenciales incorrectas");
         return;
       }
-      toast.success(successMsg);
-      setEditingId(null);
-      setDraft(null);
-      void fetchItems(token, query, statusFilter);
+      setAuthenticated(true);
+      setPassword("");
+      toast.success("Acceso concedido");
+    } catch {
+      toast.error("Error de conexion");
+    } finally {
+      setSubmittingLogin(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/login", { method: "DELETE" });
+    setAuthenticated(false);
+    setStats(null);
+    if (embedded) setPanelOpen(false);
+    toast.success("Sesion cerrada");
+  };
+
+  const handleSaveSettings = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        toast.error("Sesion expirada");
+        return;
+      }
+      if (!res.ok) {
+        toast.error("No se pudo guardar la configuracion");
+        return;
+      }
+      toast.success(
+        settings.adsense_enabled
+          ? "Configuracion guardada y anuncios habilitados"
+          : "Configuracion guardada (anuncios deshabilitados)"
+      );
     } catch {
       toast.error("Error de red al guardar");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const runMaintenance = async () => {
-    try {
-      const res = await fetch("/api/internal/maintenance", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        toast.error("No se pudo ejecutar el mantenimiento");
-        return;
-      }
-      const data = (await res.json()) as { newly_expired: number; newly_noindexed: number };
-      toast.success(
-        `Mantenimiento listo: ${data.newly_expired} cerradas, ${data.newly_noindexed} marcadas noindex`
-      );
-      void fetchItems(token, query, statusFilter);
-    } catch {
-      toast.error("Error de red en mantenimiento");
-    }
-  };
-
-  if (!token) {
+  if (embedded && !panelOpen) {
     return (
-      <div className="max-w-md space-y-5 px-4 py-12 sm:px-6 lg:px-10">
-        <div className="space-y-2">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
-            <Lock className="h-5 w-5" />
-          </span>
-          <h1 className="text-3xl font-extrabold">Gestión manual de fichas</h1>
-          <p className="text-sm text-muted-foreground">
-            Ingresa el token interno definido en INTERNAL_API_TOKEN para editar fechas, cerrar
-            convocatorias o reactivar fichas.
-          </p>
+      <div className="flex items-center justify-end">
+        <Button
+          type="button"
+          variant={authenticated ? "default" : "outline"}
+          size="sm"
+          onClick={() => setPanelOpen(true)}
+          className="rounded-full"
+        >
+          <Shield className="mr-1.5 h-4 w-4" />
+          {authenticated ? "Panel de estadisticas" : "Admin"}
+        </Button>
+      </div>
+    );
+  }
+
+  if (checkingAuth) {
+    return null;
+  }
+
+  if (!authenticated) {
+    return (
+      <div
+        className={
+          embedded
+            ? "rounded-2xl border bg-card p-5 sm:p-6"
+            : "max-w-md space-y-5 px-4 py-12 sm:px-6 lg:px-10"
+        }
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-secondary">
+              <Lock className="h-4 w-4" />
+            </span>
+            <h2 className="text-xl font-extrabold sm:text-2xl">
+              Panel de estadisticas y AdSense
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Inicia sesion para ver el trafico del portal y configurar Google AdSense.
+            </p>
+          </div>
+          {embedded && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setPanelOpen(false)}>
+              Ocultar
+            </Button>
+          )}
         </div>
-        <form onSubmit={handleLogin} className="space-y-3">
+
+        <form onSubmit={handleLogin} className="mt-4 grid gap-3 sm:max-w-md">
           <Input
-            type="password"
-            value={tokenInput}
-            onChange={(e) => setTokenInput(e.target.value)}
-            placeholder="Token de acceso interno"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Correo electronico"
+            autoComplete="username"
             required
           />
-          <Button type="submit" className="w-full">
-            Ingresar al panel
+          <Input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Contrasena"
+            autoComplete="current-password"
+            required
+          />
+          <Button type="submit" disabled={submittingLogin} className="w-full sm:w-auto">
+            {submittingLogin ? "Verificando..." : "Ingresar"}
           </Button>
         </form>
       </div>
     );
   }
 
+  const totalDeviceViews = (stats?.devices.mobile ?? 0) + (stats?.devices.desktop ?? 0);
+  const mobilePct =
+    totalDeviceViews > 0 ? Math.round(((stats?.devices.mobile ?? 0) / totalDeviceViews) * 100) : 0;
+  const maxDaily = Math.max(1, ...(stats?.daily.map((d) => d.views) ?? [1]));
+
   return (
-    <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-10">
-      <div className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div
+      className={
+        embedded
+          ? "space-y-6 rounded-2xl border bg-card p-4 sm:p-6"
+          : "w-full space-y-6 px-4 py-8 sm:px-6 lg:px-10"
+      }
+    >
+      <div className="flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold">Gestión manual de convocatorias</h1>
+          <h2 className="text-2xl font-extrabold">Estadisticas y Google AdSense</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Edita fechas límite, extiende vigencia o marca como cerrado cualquier registro al
-            instante.
+            Monitorea visitas reales, paginas mas vistas y controla tus anuncios de AdSense.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/social" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Generador social
-          </Link>
-          <Button variant="outline" size="sm" onClick={runMaintenance}>
-            <RefreshCw className="mr-1.5 h-4 w-4" />
-            Actualizar vencidas
+          <Button
+            type="button"
+            size="sm"
+            variant={tab === "stats" ? "default" : "outline"}
+            onClick={() => setTab("stats")}
+          >
+            <BarChart3 className="mr-1.5 h-4 w-4" />
+            Estadisticas
           </Button>
           <Button
-            variant="ghost"
+            type="button"
             size="sm"
-            onClick={() => {
-              sessionStorage.removeItem(STORAGE_KEY);
-              setToken("");
-            }}
+            variant={tab === "adsense" ? "default" : "outline"}
+            onClick={() => setTab("adsense")}
           >
+            <Settings className="mr-1.5 h-4 w-4" />
+            AdSense ({settings.adsense_enabled ? "Activo" : "Inactivo"})
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => void loadDashboard()}>
+            <RefreshCw className="mr-1.5 h-4 w-4" />
+            Actualizar
+          </Button>
+          {embedded && (
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPanelOpen(false)}>
+              Ocultar
+            </Button>
+          )}
+          <Button type="button" size="sm" variant="ghost" onClick={() => void handleLogout()}>
+            <LogOut className="mr-1.5 h-4 w-4" />
             Salir
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por título, entidad o slug..."
-            className="pl-9"
-          />
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            { id: "all", label: "Todas" },
-            { id: "active", label: "Vigentes" },
-            { id: "expired", label: "Cerradas" },
-            { id: "archived", label: "Archivadas" },
-          ].map((tab) => (
-            <Button
-              key={tab.id}
-              type="button"
-              size="sm"
-              variant={statusFilter === tab.id ? "default" : "outline"}
-              onClick={() => setStatusFilter(tab.id)}
-            >
-              {tab.label}
-            </Button>
-          ))}
-        </div>
-      </div>
+      {loading && !stats && <p className="text-sm text-muted-foreground">Cargando datos...</p>}
 
-      {loading && <p className="text-sm text-muted-foreground">Cargando fichas...</p>}
-
-      <div className="space-y-3">
-        {items.map((item) => {
-          const isEditing = editingId === item.id && draft !== null;
-          return (
-            <div key={item.id} className="rounded-2xl border bg-card p-4 sm:p-5">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 ${
-                        item.status === "active"
-                          ? "bg-primary/12 text-primary"
-                          : "bg-secondary text-muted-foreground"
-                      }`}
-                    >
-                      {item.status === "active"
-                        ? "Vigente"
-                        : item.status === "expired"
-                          ? "Cerrado"
-                          : item.status}
-                    </span>
-                    <span className="text-muted-foreground">{item.category_name}</span>
-                    <span className="text-muted-foreground">
-                      {item.entity_short_name ?? item.entity_name}
-                    </span>
-                    <span className="text-muted-foreground">
-                      Cierre: {item.deadline_at ? item.deadline_at.slice(0, 10) : "Sin fecha"}
-                    </span>
-                  </div>
-                  <h2 className="text-base font-bold leading-snug">{item.title}</h2>
-                  <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <span>Ubicación: {item.location}</span>
-                    <span>Beneficio: {item.benefit_summary}</span>
-                    <Link
-                      href={`/oportunidad/${item.slug}`}
-                      target="_blank"
-                      className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                    >
-                      Ver ficha
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {item.status === "active" ? (
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() =>
-                        void quickUpdate(item, { status: "expired" }, "Ficha marcada como cerrada")
-                      }
-                    >
-                      <XCircle className="mr-1.5 h-4 w-4" />
-                      Marcar cerrado
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="default"
-                      onClick={() =>
-                        void quickUpdate(item, { status: "active" }, "Ficha reactivada como vigente")
-                      }
-                    >
-                      <Check className="mr-1.5 h-4 w-4" />
-                      Reabrir
-                    </Button>
-                  )}
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      void quickUpdate(
-                        item,
-                        { deadline_at: addDaysIso(7), status: "active" },
-                        "Plazo extendido 7 días"
-                      )
-                    }
-                  >
-                    +7 días
-                  </Button>
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      void quickUpdate(
-                        item,
-                        { deadline_at: addDaysIso(15), status: "active" },
-                        "Plazo extendido 15 días"
-                      )
-                    }
-                  >
-                    +15 días
-                  </Button>
-
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      if (isEditing) {
-                        setEditingId(null);
-                        setDraft(null);
-                      } else {
-                        setEditingId(item.id);
-                        setDraft({
-                          title: item.title,
-                          location: item.location,
-                          benefit_summary: item.benefit_summary,
-                          modality: item.modality,
-                          deadline_date: toDateInput(item.deadline_at),
-                          status: item.status,
-                        });
-                      }
-                    }}
-                  >
-                    {isEditing ? "Cancelar" : "Editar"}
-                  </Button>
-                </div>
+      {tab === "stats" && stats && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border bg-background p-4">
+              <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+                <span>Visitas hoy</span>
+                <Eye className="h-4 w-4" />
               </div>
+              <p className="mt-2 text-3xl font-extrabold">
+                {stats.summary.views_today.toLocaleString("es-PE")}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {stats.summary.unique_today.toLocaleString("es-PE")} visitantes unicos hoy
+              </p>
+            </div>
 
-              {isEditing && draft && (
-                <div className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="space-y-1 sm:col-span-2 lg:col-span-3">
-                    <label className="text-xs font-semibold text-muted-foreground">Título</label>
-                    <Input
-                      value={draft.title}
-                      onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+            <div className="rounded-xl border bg-background p-4">
+              <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+                <span>Ultimos 7 dias</span>
+                <Users className="h-4 w-4" />
+              </div>
+              <p className="mt-2 text-3xl font-extrabold">
+                {stats.summary.views_7d.toLocaleString("es-PE")}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {stats.summary.unique_7d.toLocaleString("es-PE")} visitantes unicos
+              </p>
+            </div>
+
+            <div className="rounded-xl border bg-background p-4">
+              <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+                <span>Ultimos 30 dias</span>
+                <Globe className="h-4 w-4" />
+              </div>
+              <p className="mt-2 text-3xl font-extrabold">
+                {stats.summary.views_30d.toLocaleString("es-PE")}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {stats.content.active_opps.toLocaleString("es-PE")} avisos vigentes y{" "}
+                {stats.content.published_guides} guias
+              </p>
+            </div>
+
+            <div className="rounded-xl border bg-background p-4">
+              <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+                <span>Dispositivos (30d)</span>
+                <Smartphone className="h-4 w-4" />
+              </div>
+              <p className="mt-2 text-3xl font-extrabold">{mobilePct}% movil</p>
+              <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                <Monitor className="h-3.5 w-3.5" />
+                {100 - mobilePct}% escritorio ({totalDeviceViews.toLocaleString("es-PE")} visitas)
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border bg-background p-4 sm:p-5">
+            <h3 className="text-sm font-extrabold">Visitas por dia (ultimos 14 dias)</h3>
+            <div className="mt-4 grid h-40 grid-cols-14 items-end gap-1.5 sm:gap-2">
+              {stats.daily.map((d) => {
+                const heightPct = Math.max(4, Math.round((d.views / maxDaily) * 100));
+                return (
+                  <div key={d.day} className="flex h-full flex-col items-center justify-end gap-1">
+                    <span className="text-[10px] font-semibold text-muted-foreground">
+                      {d.views > 0 ? d.views : ""}
+                    </span>
+                    <div
+                      className="w-full rounded-t-md bg-primary/85 transition-all"
+                      style={{ height: `${heightPct}%` }}
+                      title={`${d.day}: ${d.views} visitas (${d.unique_visitors} unicos)`}
                     />
+                    <span className="text-[10px] text-muted-foreground">{d.day.slice(0, 2)}</span>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-muted-foreground">Ubicación</label>
-                    <Input
-                      value={draft.location}
-                      onChange={(e) => setDraft({ ...draft, location: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-muted-foreground">Beneficio</label>
-                    <Input
-                      value={draft.benefit_summary}
-                      onChange={(e) => setDraft({ ...draft, benefit_summary: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-muted-foreground">
-                      Fecha límite (cierre)
-                    </label>
-                    <Input
-                      type="date"
-                      value={draft.deadline_date}
-                      onChange={(e) => setDraft({ ...draft, deadline_date: e.target.value })}
-                    />
-                  </div>
-                  <div className="sm:col-span-2 lg:col-span-3">
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        void quickUpdate(
-                          item,
-                          {
-                            title: draft.title,
-                            location: draft.location,
-                            benefit_summary: draft.benefit_summary,
-                            modality: draft.modality,
-                            status: draft.status,
-                            deadline_at: draft.deadline_date
-                              ? new Date(`${draft.deadline_date}T23:59:59-05:00`).toISOString()
-                              : null,
-                          },
-                          "Cambios guardados"
-                        )
-                      }
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border bg-background p-4 sm:p-5">
+              <h3 className="text-sm font-extrabold">Paginas mas visitadas (30 dias)</h3>
+              {stats.topPages.length === 0 ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Aun no hay visitas registradas. Navega por el sitio para ver el trafico en vivo.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2 text-xs">
+                  {stats.topPages.map((row) => (
+                    <li
+                      key={row.path}
+                      className="flex items-center justify-between gap-3 border-b pb-2 last:border-b-0 last:pb-0"
                     >
-                      <Save className="mr-1.5 h-4 w-4" />
-                      Guardar cambios
-                    </Button>
-                  </div>
-                </div>
+                      <span className="truncate font-medium">{row.path}</span>
+                      <span className="shrink-0 font-bold tabular-nums">{row.views}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-          );
-        })}
-      </div>
+
+            <div className="rounded-xl border bg-background p-4 sm:p-5">
+              <h3 className="text-sm font-extrabold">Fuentes de trafico (30 dias)</h3>
+              {stats.topReferrers.length === 0 ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Sin datos de origen todavia.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2 text-xs">
+                  {stats.topReferrers.map((row) => (
+                    <li
+                      key={row.referrer}
+                      className="flex items-center justify-between gap-3 border-b pb-2 last:border-b-0 last:pb-0"
+                    >
+                      <span className="truncate font-medium">{row.referrer}</span>
+                      <span className="shrink-0 font-bold tabular-nums">{row.views}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "adsense" && (
+        <form onSubmit={handleSaveSettings} className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border bg-background p-4">
+              <div>
+                <p className="text-sm font-bold">Habilitar anuncios de AdSense</p>
+                <p className="text-xs text-muted-foreground">
+                  Apagalo mientras Google revisa tu dominio; prendelo cuando te aprueben.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.adsense_enabled}
+                onChange={(e) =>
+                  setSettings({ ...settings, adsense_enabled: e.target.checked })
+                }
+                className="h-5 w-5 accent-primary"
+              />
+            </label>
+
+            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border bg-background p-4">
+              <div>
+                <p className="text-sm font-bold">Anuncios automaticos (Auto Ads)</p>
+                <p className="text-xs text-muted-foreground">
+                  Inyecta el script global de AdSense en todas las paginas publicas.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.adsense_auto_ads}
+                onChange={(e) =>
+                  setSettings({ ...settings, adsense_auto_ads: e.target.checked })
+                }
+                className="h-5 w-5 accent-primary"
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-muted-foreground">
+                AdSense Publisher / Client ID
+              </label>
+              <Input
+                value={settings.adsense_client_id}
+                onChange={(e) =>
+                  setSettings({ ...settings, adsense_client_id: e.target.value })
+                }
+                placeholder="ca-pub-0000000000000000"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-muted-foreground">
+                Google Analytics 4 ID (opcional)
+              </label>
+              <Input
+                value={settings.ga_measurement_id}
+                onChange={(e) =>
+                  setSettings({ ...settings, ga_measurement_id: e.target.value })
+                }
+                placeholder="G-XXXXXXXXXX"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-muted-foreground">
+                Slot ID - Banner Superior
+              </label>
+              <Input
+                value={settings.adsense_slot_header}
+                onChange={(e) =>
+                  setSettings({ ...settings, adsense_slot_header: e.target.value })
+                }
+                placeholder="1234567890"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-muted-foreground">
+                Slot ID - En Ficha / Articulo
+              </label>
+              <Input
+                value={settings.adsense_slot_in_article}
+                onChange={(e) =>
+                  setSettings({ ...settings, adsense_slot_in_article: e.target.value })
+                }
+                placeholder="2345678901"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="text-xs font-bold text-muted-foreground">
+                Slot ID - Barra Lateral
+              </label>
+              <Input
+                value={settings.adsense_slot_sidebar}
+                onChange={(e) =>
+                  setSettings({ ...settings, adsense_slot_sidebar: e.target.value })
+                }
+                placeholder="3456789012"
+              />
+            </div>
+          </div>
+
+          <Button type="submit" disabled={saving}>
+            <Save className="mr-1.5 h-4 w-4" />
+            {saving ? "Guardando..." : "Guardar configuracion"}
+          </Button>
+        </form>
+      )}
     </div>
   );
 }

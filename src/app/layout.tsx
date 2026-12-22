@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import Script from "next/script";
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { BottomNav } from "@/components/bottom-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { buildOrganizationSchema, buildWebsiteSchema } from "@/lib/schema";
+import { getSiteSettings } from "@/lib/site-settings";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -19,36 +22,36 @@ const body = Figtree({
   subsets: ["latin"],
 });
 
-const siteName = "Kipu";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kipu.vesla.lat";
+const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Convoca Perú";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kipu | Empleos, Becas, Convocatorias y Trámites en Perú",
-    template: "%s | Kipu",
+    default: `${siteName} | Convocatorias, Empleos, Becas y Tramites en Peru`,
+    template: `%s | ${siteName}`,
   },
   description:
-    "Portal informativo independiente en Perú con fichas claras sobre convocatorias laborales CAS, Empleos Perú, becas, subsidios, licitaciones SEACE y trámites del Estado.",
+    "Portal informativo independiente en Peru con fichas claras sobre convocatorias laborales CAS, Empleos Peru, becas, subsidios, licitaciones SEACE y tramites del Estado.",
   alternates: {
-    canonical: "./",
+    canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "es_PE",
     url: siteUrl,
     siteName,
-    title: "Kipu | Empleos, Becas, Convocatorias y Trámites en Perú",
+    title: `${siteName} | Convocatorias, Empleos, Becas y Tramites en Peru`,
     description:
-      "Encuentra convocatorias vigentes, sueldos, requisitos y enlaces oficiales en todo el Perú.",
-    images: [{ url: "/images/guides/empleos.webp", width: 1200, height: 675, alt: siteName }],
+      "Encuentra convocatorias vigentes, sueldos, requisitos y enlaces oficiales en todo el Peru.",
+    images: [{ url: "/images/guides/empleos.jpg", width: 1200, height: 675, alt: siteName }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kipu | Empleos, Becas y Convocatorias en Perú",
+    title: `${siteName} | Convocatorias y Empleos en Peru`,
     description:
-      "Convocatorias laborales, becas, programas sociales, licitaciones y trámites en fichas claras.",
-    images: ["/images/guides/empleos.webp"],
+      "Convocatorias laborales, becas, programas sociales, licitaciones y tramites en fichas claras.",
+    images: ["/images/guides/empleos.jpg"],
   },
   robots: {
     index: true,
@@ -72,9 +75,13 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   const websiteSchema = buildWebsiteSchema(siteUrl, siteName);
   const orgSchema = buildOrganizationSchema(siteUrl, siteName);
+  const settings = await getSiteSettings();
+  const loadAdsense =
+    settings.adsense_enabled && settings.adsense_client_id.startsWith("ca-pub-");
+  const loadGa = settings.ga_measurement_id.startsWith("G-");
 
   return (
     <html
@@ -91,12 +98,39 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
+        {loadAdsense && (
+          <Script
+            id="google-adsense"
+            async
+            strategy="afterInteractive"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
+              settings.adsense_client_id
+            )}`}
+            crossOrigin="anonymous"
+          />
+        )}
+        {loadGa && (
+          <>
+            <Script
+              id="google-analytics-src"
+              async
+              strategy="afterInteractive"
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(
+                settings.ga_measurement_id
+              )}`}
+            />
+            <Script id="google-analytics-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${settings.ga_measurement_id}');`}
+            </Script>
+          </>
+        )}
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <AnalyticsTracker />
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />

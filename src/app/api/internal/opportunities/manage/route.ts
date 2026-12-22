@@ -48,7 +48,7 @@ export async function GET(request: Request) {
        o.id, o.slug, o.title, o.location, o.benefit_summary, o.modality,
        o.status, o.closed_manually, o.official_source_url,
        to_char(o.deadline_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS deadline_at,
-       c.name AS category_name, e.short_name AS entity_short_name, e.name AS entity_name
+       c.slug AS category_slug, c.name AS category_name, e.short_name AS entity_short_name, e.name AS entity_name
      FROM opportunities o
      INNER JOIN categories c ON c.id = o.category_id
      INNER JOIN entities e ON e.id = o.entity_id

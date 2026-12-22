@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { AdminPanel } from "@/components/admin-panel";
 import { ActiveFilterChips, JobFilters } from "@/components/job-filters";
 import { OpportunityFeed } from "@/components/opportunity-feed";
 import { SearchBox } from "@/components/search-box";
@@ -93,6 +94,12 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             />
           </div>
         </div>
+
+        {category.slug === "empleos-y-practicas" && (
+          <div className="mt-6">
+            <AdminPanel embedded />
+          </div>
+        )}
       </section>
 
       <section className="px-4 py-7 sm:px-6 lg:px-10">
