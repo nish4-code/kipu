@@ -28,11 +28,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} | Convocatorias, Empleos, Becas y Tramites en Peru`,
+    default: `${siteName} | Convocatorias CAS, Empleos, Becas y Trámites en Perú`,
     template: `%s | ${siteName}`,
   },
   description:
-    "Portal informativo independiente en Peru con fichas claras sobre convocatorias laborales CAS, Empleos Peru, becas, subsidios, licitaciones SEACE y tramites del Estado.",
+    "Portal informativo independiente en Perú con fichas claras de convocatorias CAS, Empleos Perú, becas PRONABEC, Techo Propio, licitaciones SEACE y trámites del Estado.",
   alternates: {
     canonical: "/",
   },
@@ -41,16 +41,16 @@ export const metadata: Metadata = {
     locale: "es_PE",
     url: siteUrl,
     siteName,
-    title: `${siteName} | Convocatorias, Empleos, Becas y Tramites en Peru`,
+    title: `${siteName} | Convocatorias CAS, Empleos, Becas y Trámites en Perú`,
     description:
-      "Encuentra convocatorias vigentes, sueldos, requisitos y enlaces oficiales en todo el Peru.",
+      "Consulta convocatorias vigentes, sueldos, requisitos, herramientas gratuitas y enlaces oficiales en todo el Perú.",
     images: [{ url: "/images/guides/empleos.webp", width: 960, height: 540, alt: siteName }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteName} | Convocatorias y Empleos en Peru`,
+    title: `${siteName} | Convocatorias CAS y Empleos en Perú`,
     description:
-      "Convocatorias laborales, becas, programas sociales, licitaciones y tramites en fichas claras.",
+      "Convocatorias laborales, becas, subsidios, licitaciones SEACE y trámites resumidos con enlace oficial.",
     images: ["/images/guides/empleos.webp"],
   },
   robots: {

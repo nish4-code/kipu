@@ -29,11 +29,11 @@ export async function generateMetadata({
 
   const year = new Date().getFullYear();
   const title = info.remote
-    ? `Empleos Remotos y Teletrabajo en Perú ${year}`
-    : `Empleos y Convocatorias en ${info.name} ${year}`;
+    ? `Empleos Remotos y Teletrabajo en Perú ${year} | Plazas Vigentes`
+    : `Convocatorias CAS y Empleos en ${info.name} ${year} | Plazas Vigentes`;
   const description = info.remote
     ? `Ofertas vigentes de teletrabajo y empleo remoto en el Perú (${year}) con salario visible, requisitos y enlace directo oficial.`
-    : `Convocatorias laborales CAS, Empleos Perú y prácticas vigentes en ${info.name} (${year}). Revisa sueldos, requisitos y postula en el portal oficial.`;
+    : `Revisa las convocatorias CAS, Empleos Perú y prácticas vigentes en ${info.name} (${year}). Consulta sueldos, requisitos y postula en el portal oficial.`;
 
   return {
     title,
@@ -62,8 +62,8 @@ export default async function RegionJobsPage({ params, searchParams }: RegionPag
   const feed = await getFeed(feedFilters);
 
   const heading = info.remote
-    ? `Empleos remotos y teletrabajo en Perú (${year})`
-    : `Empleos y convocatorias en ${info.name} (${year})`;
+    ? `Empleos remotos y teletrabajo en Perú ${year}`
+    : `Convocatorias CAS y empleos en ${info.name} ${year}`;
 
   const breadcrumbSchema = buildBreadcrumbSchema(
     [
@@ -115,8 +115,9 @@ export default async function RegionJobsPage({ params, searchParams }: RegionPag
             </span>
             <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl">{heading}</h1>
             <p className="text-base leading-relaxed text-muted-foreground">
-              {feed.total.toLocaleString("es-PE")} avisos vigentes recopilados de Empleos Perú y
-              Talento Perú (SERVIR) con salario, requisitos y acceso directo a la fuente oficial.
+              {feed.total.toLocaleString("es-PE")} avisos vigentes en {info.name} recopilados de
+              Talento Perú (SERVIR) y Empleos Perú con salario, requisitos clave y enlace directo a
+              las bases oficiales.
             </p>
           </div>
 
@@ -160,7 +161,29 @@ export default async function RegionJobsPage({ params, searchParams }: RegionPag
       </section>
 
       <section className="border-t px-4 py-8 sm:px-6 lg:px-10">
-        <h2 className="text-lg font-extrabold">Explorar empleos en otras regiones</h2>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5">
+          <div className="space-y-1">
+            <h2 className="text-base font-extrabold">¿Postulas a una plaza en {info.name}?</h2>
+            <p className="text-sm text-muted-foreground">
+              Verifica tu sueldo líquido real o calcula tu experiencia CAS antes de enviar tu CV.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/herramientas/calculadora-sueldo-neto"
+              className="rounded-full border bg-background px-4 py-2 text-xs font-bold hover:border-foreground/40"
+            >
+              Calculadora de sueldo neto
+            </Link>
+            <Link
+              href="/herramientas/calculadora-experiencia-cas"
+              className="rounded-full border bg-background px-4 py-2 text-xs font-bold hover:border-foreground/40"
+            >
+              Calculadora de experiencia CAS
+            </Link>
+          </div>
+        </div>
+        <h2 className="text-lg font-extrabold">Explorar empleos en otros departamentos</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           {PERU_REGIONS.filter((r) => r.slug !== info.slug).map((r) => (
             <Link

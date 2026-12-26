@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Calculator,
+  CalendarRange,
+  Clock,
+  FileText,
+  GraduationCap,
+} from "lucide-react";
+import { ChannelButtons } from "@/components/channel-links";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { OpportunityFeed } from "@/components/opportunity-feed";
-import { ChannelButtons } from "@/components/channel-links";
 import { SearchBox } from "@/components/search-box";
 import { guideCoverImage } from "@/lib/guide-covers";
-import { PERU_REGIONS } from "@/lib/regions";
-import { opportunityHref } from "@/lib/routes";
 import {
   getCategories,
   getCategoryCounts,
@@ -17,6 +23,8 @@ import {
   getFeed,
   getPublishedGuides,
 } from "@/lib/queries";
+import { PERU_REGIONS } from "@/lib/regions";
+import { opportunityHref } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +39,33 @@ export async function generateMetadata({ searchParams }: HomePageProps): Promise
     robots: sp.cursor || sp.q ? { index: false, follow: true } : undefined,
   };
 }
+
+const HOME_TOOLS = [
+  {
+    href: "/herramientas/calculadora-sueldo-neto",
+    title: "Calculadora de Sueldo Neto",
+    detail: "Calcula tu sueldo líquido en CAS, 728 o locación con AFP, ONP y 5.ª categoría.",
+    icon: Calculator,
+  },
+  {
+    href: "/herramientas/calculadora-experiencia-cas",
+    title: "Calculadora de Experiencia CAS",
+    detail: "Suma tus constancias en años, meses y días sin contar periodos traslapados.",
+    icon: CalendarRange,
+  },
+  {
+    href: "/herramientas/generador-cv",
+    title: "Generador de CV en PDF",
+    detail: "Arma tu currículum en 4 plantillas limpias compatibles con filtros ATS.",
+    icon: FileText,
+  },
+  {
+    href: "/herramientas/simulacros",
+    title: "Simulacros MTC, SERVIR y Beca 18",
+    detail: "Practica con preguntas reales y obtén tu puntaje y corrección al instante.",
+    icon: GraduationCap,
+  },
+];
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   const params = await searchParams;
@@ -59,21 +94,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="grid w-full gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:px-10">
           <div className="space-y-5">
             <p className="text-sm font-semibold text-muted-foreground">
-              {totalActive.toLocaleString("es-PE")} oportunidades vigentes hoy en Perú
+              {totalActive.toLocaleString("es-PE")} convocatorias y avisos vigentes hoy en Perú
             </p>
-            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-6xl">
-              Empleo, becas y bonos, explicados claro
+            <h1 className="text-4xl font-extrabold leading-[1.06] sm:text-6xl">
+              Convocatorias, becas y trámites del Perú en fichas claras
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Resumimos salarios, requisitos, fechas y pasos de cada aviso oficial para que postules
-              desde tu celular sin perder tiempo.
+              Traducimos bases oficiales de Talento Perú, Empleos Perú, PRONABEC, MIVIVIENDA y
+              SEACE en resúmenes directos con sueldo, requisitos, fechas límite y enlace oficial.
             </p>
 
             <SearchBox
               id="buscar"
               action="/"
               defaultValue={query}
-              placeholder="Busca cargo, beca, entidad o ciudad"
+              placeholder="Busca cargo CAS, beca, subsidio, entidad o ciudad"
               submitLabel="Buscar"
             />
           </div>
@@ -100,7 +135,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   {featured.title}
                 </h2>
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-                  Ver requisitos y pasos
+                  Revisar requisitos y fechas
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>
@@ -129,11 +164,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="flex flex-col gap-4 rounded-2xl border bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="space-y-1">
             <p className="text-sm font-extrabold sm:text-base">
-              Recibe alertas de nuevas convocatorias al instante
+              Alertas diarias de nuevas convocatorias sin revisar diez portales
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Avisos diarios de empleos, becas y subsidios en nuestros canales oficiales de WhatsApp
-              y Telegram.
+              Publicamos las mejores plazas CAS, becas y bonos del día en nuestros canales gratuitos
+              de WhatsApp y Telegram.
             </p>
           </div>
           <ChannelButtons className="shrink-0" />
@@ -144,9 +179,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <section className="space-y-5 border-b px-4 py-8 sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-extrabold">Cierran pronto</h2>
+              <h2 className="text-2xl font-extrabold">Cierran en los próximos días</h2>
               <p className="text-sm text-muted-foreground">
-                Convocatorias con fecha límite próxima.
+                Plazas y convocatorias con fecha límite cercana para postular a tiempo.
               </p>
             </div>
             <Link
@@ -169,16 +204,16 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <section className="space-y-5 border-b px-4 py-8 sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-extrabold">Empleos con sueldo a la vista</h2>
+              <h2 className="text-2xl font-extrabold">Convocatorias CAS y empleos con sueldo visible</h2>
               <p className="text-sm text-muted-foreground">
-                Avisos recientes de Empleos Perú y Talento Perú con empresa, salario y ubicación.
+                Vacantes vigentes de Talento Perú y Empleos Perú con salario, entidad y ubicación.
               </p>
             </div>
             <Link
               href="/categoria/empleos-y-practicas"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-primary"
             >
-              Ver todos los empleos
+              Explorar convocatorias CAS
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -190,14 +225,59 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </section>
       )}
 
+      {!query && !cursor && (
+        <section className="space-y-5 border-b px-4 py-8 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-extrabold">Herramientas gratuitas para postulantes</h2>
+              <p className="text-sm text-muted-foreground">
+                Calcula tu sueldo neto, suma tu experiencia CAS, crea tu CV en PDF y practica
+                simulacros sin registrarte.
+              </p>
+            </div>
+            <Link
+              href="/herramientas"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-primary"
+            >
+              Ver todas las herramientas
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {HOME_TOOLS.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <Link
+                  key={tool.href}
+                  href={tool.href}
+                  className="group flex flex-col justify-between rounded-2xl border bg-card p-5 transition-colors hover:border-foreground/30"
+                >
+                  <div className="space-y-2.5">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="text-base font-extrabold leading-snug">{tool.title}</h3>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{tool.detail}</p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">
+                    Usar gratis
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section className="space-y-5 px-4 py-8 sm:px-6 lg:px-10">
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 className="text-2xl font-extrabold sm:text-3xl">
-              {query ? `Resultados para "${query}"` : "Recién publicadas"}
+              {query ? `Resultados para "${query}"` : "Últimas oportunidades publicadas"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Fichas con requisitos, pasos y enlace oficial.
+              Fichas verificadas con requisitos clave, pasos de postulación y enlace oficial.
             </p>
           </div>
           {query && (
@@ -209,9 +289,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         {opportunities.length === 0 ? (
           <div className="rounded-2xl border border-dashed p-10 text-center">
-            <p className="font-heading text-lg font-bold">No hay fichas para esta búsqueda</p>
+            <p className="font-heading text-lg font-bold">No encontramos fichas para esta búsqueda</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Prueba con otra palabra o explora un rubro.
+              Prueba con un cargo más general o selecciona una categoría arriba.
             </p>
           </div>
         ) : (
@@ -228,16 +308,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <section className="border-t px-4 py-10 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-extrabold sm:text-3xl">Blog y guías prácticas</h2>
+            <h2 className="text-2xl font-extrabold sm:text-3xl">Guías prácticas para postular</h2>
             <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-              Artículos originales paso a paso sobre CV documentado, becas, licitaciones y trámites.
+              Manuales paso a paso sobre CV documentado para el Estado, becas PRONABEC, licitaciones
+              SEACE y trámites frecuentes.
             </p>
           </div>
           <Link
             href="/guias"
             className="inline-flex items-center gap-1.5 text-sm font-bold text-primary"
           >
-            Ver todas las guías
+            Ver las 12 guías
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -283,10 +364,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <section className="border-t px-4 py-8 sm:px-6 lg:px-10">
         <div className="space-y-2">
-          <h2 className="text-xl font-extrabold sm:text-2xl">Empleos por región en el Perú</h2>
+          <h2 className="text-xl font-extrabold sm:text-2xl">Empleos por departamento en Perú</h2>
           <p className="text-sm text-muted-foreground">
-            Accede directamente a las convocatorias vigentes en tu departamento o en modalidad
-            remota.
+            Entra directo a las convocatorias vigentes en tu región o filtra solo trabajos remotos.
           </p>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">

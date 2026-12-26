@@ -10,50 +10,50 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Herramientas Gratuitas para Postulantes en Peru",
+  title: "Herramientas Gratuitas para Postulantes en Perú",
   description:
-    "Calculadora de sueldo neto CAS y 728, calculadora de experiencia laboral SERVIR, generador de CV en PDF sin marcas de agua y simulacros MTC y Beca 18.",
+    "Calculadora de sueldo neto CAS y 728, calculadora de experiencia laboral SERVIR, generador de CV en PDF sin marcas de agua y simulacros MTC, SERVIR y Beca 18.",
   alternates: { canonical: "/herramientas" },
 };
 
 const TOOLS = [
   {
     href: "/herramientas/calculadora-sueldo-neto",
-    title: "Calculadora de Sueldo Neto",
+    title: "Calculadora de Sueldo Neto en Perú",
     description:
-      "Calcula cuanto recibes en bolsillo comparando CAS, Regimen 728 y Locacion de Servicios con AFP, ONP y renta.",
-    tag: "Salarios Peru",
+      "Calcula cuánto recibes en bolsillo comparando CAS, Régimen 728 y Locación de Servicios con AFP, ONP y Renta de Quinta Categoría.",
+    tag: "Salarios Perú",
     icon: Calculator,
   },
   {
     href: "/herramientas/calculadora-experiencia-cas",
     title: "Calculadora de Experiencia CAS",
     description:
-      "Suma tus contratos y ordenes de servicio en anos, meses y dias descontando automaticamente los dias traslapados.",
+      "Suma tus contratos y órdenes de servicio en años, meses y días descontando automáticamente los periodos traslapados.",
     tag: "Regla SERVIR",
     icon: CalendarRange,
   },
   {
     href: "/herramientas/generador-cv",
-    title: "Generador de CV Limpio en PDF",
+    title: "Generador de CV Gratis en PDF",
     description:
-      "Crea un curriculum profesional ordenado para Empleos Peru y convocatorias CAS, listo para imprimir o guardar en PDF.",
+      "Crea tu currículum en 4 plantillas profesionales compatibles con filtros ATS, listo para imprimir o descargar en PDF.",
     tag: "Sin marcas de agua",
     icon: FileText,
   },
   {
     href: "/herramientas/simulacros",
-    title: "Simulacros Interactivos Gratuitos",
+    title: "Simulacros MTC, SERVIR y Beca 18",
     description:
-      "Practica con preguntas reales y correccion inmediata para Reglas MTC, Gestion Publica SERVIR y Beca 18.",
-    tag: "Con puntaje al instante",
+      "Practica con preguntas tipo examen real y corrección inmediata para Reglas de Tránsito MTC, Gestión Pública y Beca 18.",
+    tag: "Puntaje al instante",
     icon: GraduationCap,
   },
   {
     href: "/guardados",
     title: "Mis Guardados y Comparador",
     description:
-      "Guarda ofertas sin crear cuenta y compara hasta 3 convocatorias lado a lado antes de postular.",
+      "Guarda vacantes sin crear cuenta y compara hasta 3 convocatorias lado a lado por sueldo, modalidad y fecha de cierre.",
     tag: "En tu navegador",
     icon: Bookmark,
   },
@@ -65,11 +65,11 @@ export default function ToolsHubPage() {
       <section className="border-b px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
         <div className="max-w-3xl space-y-3">
           <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">
-            Herramientas gratuitas para postular mejor
+            Herramientas gratuitas para postular mejor en Perú
           </h1>
           <p className="text-base leading-relaxed text-muted-foreground">
-            Utilidades practicas pensadas para el mercado laboral y los tramites del Peru. Todo
-            funciona gratis en tu navegador, sin registros ni pagos.
+            Calcula tu sueldo líquido real, verifica tu experiencia antes de subir un CV documentado
+            y practica exámenes oficiales directamente desde tu navegador, sin registros ni pagos.
           </p>
         </div>
       </section>
