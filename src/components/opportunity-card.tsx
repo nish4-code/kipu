@@ -3,7 +3,7 @@ import { ArrowUpRight, Building2, CalendarClock, MapPin, Wallet } from "lucide-r
 import { CategoryIcon } from "@/components/category-icon";
 import { SaveButton } from "@/components/save-button";
 import { formatSalaryRange } from "@/lib/filters";
-import { deadlineLabel } from "@/lib/format";
+import { cleanDisplayTitle, cleanEntityLabel, deadlineLabel, shortContractLabel } from "@/lib/format";
 import { opportunityHref } from "@/lib/routes";
 import type { OpportunityListItem } from "@/lib/types";
 
@@ -21,6 +21,9 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
     item.source_key === "empleos_peru" ||
     item.source_key === "servir_talento" ||
     item.category_slug === "empleos-y-practicas";
+  const displayTitle = cleanDisplayTitle(item.title);
+  const displayEntity = cleanEntityLabel(item.entity_short_name ?? item.entity_name);
+  const displayContract = shortContractLabel(item.contract_type);
 
   if (isJob) {
     const salary = formatSalaryRange(
@@ -52,7 +55,7 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-foreground">{item.entity_name}</p>
+            <p className="truncate text-xs font-bold text-foreground">{displayEntity}</p>
             {item.sector_name && (
               <p className="truncate text-xs text-muted-foreground">{item.sector_name}</p>
             )}
@@ -63,8 +66,8 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
               slug: item.slug,
               category_slug: item.category_slug,
               category_name: item.category_name,
-              title: item.title,
-              entity_name: item.entity_name,
+              title: displayTitle,
+              entity_name: displayEntity,
               location: place,
               benefit_summary: salary,
               deadline_at: item.deadline_at,
@@ -73,7 +76,7 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
         </div>
 
         <div className="flex flex-1 flex-col gap-2.5 p-4">
-          <h3 className="line-clamp-2 text-base font-extrabold leading-snug">{item.title}</h3>
+          <h3 className="line-clamp-2 text-base font-extrabold leading-snug">{displayTitle}</h3>
 
           <p
             className={`text-sm font-bold ${
@@ -88,10 +91,10 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
               <MapPin className="h-3.5 w-3.5 shrink-0" />
               {place}
             </span>
-            {item.contract_type && (
+            {displayContract && (
               <>
                 <span aria-hidden="true">|</span>
-                <span className="truncate">{item.contract_type}</span>
+                <span className="truncate">{displayContract}</span>
               </>
             )}
             {item.work_schedule && (
@@ -146,7 +149,7 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
           </span>
           <div className="min-w-0">
             <p className="truncate text-xs font-bold text-foreground">
-              {item.entity_short_name ?? item.entity_name}
+              {displayEntity}
             </p>
             <p className="truncate text-xs text-muted-foreground">{item.category_name}</p>
           </div>
@@ -165,8 +168,8 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
               slug: item.slug,
               category_slug: item.category_slug,
               category_name: item.category_name,
-              title: item.title,
-              entity_name: item.entity_name,
+              title: displayTitle,
+              entity_name: displayEntity,
               location: item.department_name ?? item.location,
               benefit_summary: highlightText,
               deadline_at: item.deadline_at,
@@ -176,7 +179,7 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="line-clamp-3 text-base font-extrabold leading-snug">{item.title}</h3>
+        <h3 className="line-clamp-3 text-base font-extrabold leading-snug">{displayTitle}</h3>
 
         <div className="mt-auto space-y-1.5 pt-2 text-xs">
           <p className="flex items-center gap-1.5 font-bold text-primary">
