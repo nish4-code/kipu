@@ -21,7 +21,7 @@ const LIST_COLUMNS = `
   o.id, o.slug, c.slug AS category_slug, c.name AS category_name, c.icon_name AS category_icon,
   o.title, o.image_url, o.status, ${ISO("o.deadline_at")} AS deadline_at,
   ${ISO("o.published_at")} AS published_at,
-  e.name AS entity_name, e.short_name AS entity_short_name, o.location,
+  e.name AS entity_name, e.short_name AS entity_short_name, o.location, o.benefit_summary,
   o.source_key, o.sector_name, o.contract_type, o.work_schedule, o.education_level,
   o.salary_min::float8 AS salary_min, o.salary_max::float8 AS salary_max, o.salary_currency, o.salary_period, o.salary_disclosed,
   o.salary_note, o.department_name, o.company_logo_url, o.open_positions, o.is_remote`;

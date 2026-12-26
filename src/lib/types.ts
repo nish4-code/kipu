@@ -104,6 +104,7 @@ export interface OpportunityListItem {
   entity_name: string;
   entity_short_name: string | null;
   location: string;
+  benefit_summary?: string | null;
   source_key: string | null;
   sector_name: string | null;
   contract_type: string | null;

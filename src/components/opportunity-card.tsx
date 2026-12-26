@@ -26,12 +26,22 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
   const displayContract = shortContractLabel(item.contract_type);
 
   if (isJob) {
-    const salary = formatSalaryRange(
+    const rawSalary = formatSalaryRange(
       item.salary_min,
       item.salary_max,
       item.salary_disclosed,
       item.salary_note
     );
+    const benefitHasAmount = Boolean(
+      item.benefit_summary && /(?:s\/|pen|\$|\d{3,})/i.test(item.benefit_summary)
+    );
+    const hasSalary = item.salary_disclosed || benefitHasAmount;
+    const salary =
+      item.salary_disclosed
+        ? rawSalary
+        : benefitHasAmount && item.benefit_summary
+          ? item.benefit_summary
+          : rawSalary;
     const place = item.department_name ?? item.location;
 
     return (
@@ -80,7 +90,7 @@ export function OpportunityCard({ item, className = "" }: OpportunityCardProps) 
 
           <p
             className={`text-sm font-bold ${
-              item.salary_disclosed ? "text-(--c-ink)" : "text-muted-foreground"
+              hasSalary ? "text-(--c-ink)" : "text-muted-foreground"
             }`}
           >
             {salary}
