@@ -29,7 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { deadlineLabel, formatDate } from "@/lib/format";
+import { cleanDisplayTitle, cleanEntityLabel, deadlineLabel, formatDate } from "@/lib/format";
 import { opportunityHref } from "@/lib/routes";
 import { buildBreadcrumbSchema, buildJobPostingSchema } from "@/lib/schema";
 import type { Opportunity, OpportunityListItem } from "@/lib/types";
@@ -77,8 +77,29 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
         }
       : null;
 
+  const displayTitle = cleanDisplayTitle(item.title);
+  const displayEntity = cleanEntityLabel(item.entity_short_name ?? item.entity_name);
+  const hasRealBenefit = Boolean(
+    item.benefit_summary && /(?:s\/|pen|\$|\d{3,})/i.test(item.benefit_summary)
+  );
+  const normalizedSummaryTable = item.summary_table.map((row) => {
+    const lowLabel = row.label.toLowerCase();
+    const lowVal = (row.value ?? "").toLowerCase();
+    if (
+      (lowLabel.includes("remuneraci") || lowLabel.includes("beneficio") || lowLabel.includes("salario")) &&
+      hasRealBenefit &&
+      (!row.value || lowVal.includes("no publicado"))
+    ) {
+      return { ...row, value: item.benefit_summary };
+    }
+    if (lowLabel === "empresa" || lowLabel === "entidad") {
+      return { ...row, value: cleanEntityLabel(row.value) };
+    }
+    return row;
+  });
+
   const facts = [
-    { icon: Building2, label: "Entidad", value: item.entity_short_name ?? item.entity_name },
+    { icon: Building2, label: "Entidad", value: displayEntity },
     { icon: MapPin, label: "Ubicación", value: item.location },
     { icon: Wallet, label: "Beneficio", value: item.benefit_summary },
     { icon: CalendarClock, label: "Fecha límite", value: formatDate(item.deadline_at) },
@@ -126,7 +147,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
                 {deadlineLabel(item.deadline_at, isExpired)}
               </span>
             </div>
-            <h1 className="text-3xl font-extrabold leading-[1.1] sm:text-5xl">{item.title}</h1>
+            <h1 className="text-3xl font-extrabold leading-[1.1] sm:text-5xl">{displayTitle}</h1>
             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
               {item.meta_description}
             </p>
@@ -223,7 +244,7 @@ export function OpportunityDetail({ item, related }: OpportunityDetailProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {item.summary_table.map((row, index) => (
+                  {normalizedSummaryTable.map((row, index) => (
                     <TableRow key={`${row.label}-${index}`}>
                       <TableCell className="whitespace-normal font-bold">{row.label}</TableCell>
                       <TableCell className="whitespace-normal">{row.value}</TableCell>
